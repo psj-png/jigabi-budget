@@ -54,7 +54,7 @@
       <a class="chip pick-link{% if amount == amt %} pick-on{% endif %}" href="/appointments?day={{ day }}&amp;amount={{ amt }}{{ dq }}#new">{{ amt // 10000 }}만</a>
       {% endfor %}
     </div>
-    <div class="money-input"><input type="number" name="amount" min="0" value="{% if amount is not none %}{{ amount }}{% endif %}" required aria-label="금액"><span>원</span></div>
+    <div class="money-input"><input type="number" name="amount" min="0" max="1000000000" value="{% if amount is not none %}{{ amount }}{% endif %}" required aria-label="금액"><span>원</span></div>
 
     {# 교통비: 토글 + 왜 켜졌는지/꺼졌는지 한 줄 (R9) #}
     <label class="toggle-row">
@@ -62,7 +62,7 @@
         <small>{% if places %}이날은 {{ places|join(", ") }} 가는 날이라 교통비가 이미 들어 있어요{% else %}이날은 가는 곳이 없어서 교통비를 따로 챙겨요{% endif %}</small></span>
       <span class="switch"><input type="checkbox" name="transport" aria-label="교통비 더하기" {% if transport_on %}checked{% endif %}><span></span></span>
     </label>
-    <div class="money-input"><input type="number" name="transport_fare" min="0" value="{{ fare_amount if transport_on else max_fare }}" aria-label="교통비"><span>원</span></div>
+    <div class="money-input"><input type="number" name="transport_fare" min="0" max="1000000000" value="{{ fare_amount if transport_on else max_fare }}" aria-label="교통비"><span>원</span></div>
 
     {# e) 넣으면 하루 여유가 어떻게 되는지 #}
     {% if look %}

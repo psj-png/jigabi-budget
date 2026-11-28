@@ -397,8 +397,8 @@ def balance_get(today: str = None, day: str = None):
 
 
 @app.post("/balance")
-def balance_post(request: Request, day: str = Form(), balance: int = Form(),
-                 income_in: int = Form(0), today: str = Form(None)):
+def balance_post(request: Request, day: str = Form(), balance: int = Form(le=setup.MAX_MONEY),
+                 income_in: int = Form(0, ge=0, le=setup.MAX_MONEY), today: str = Form(None)):
     user_id = current_user(request)
     if user_id is None:
         return to_start()
@@ -422,7 +422,7 @@ def balance_post(request: Request, day: str = Form(), balance: int = Form(),
 
 
 @app.post("/balance/spent")
-def balance_spent(request: Request, day: str = Form(), spent: int = Form(ge=0),
+def balance_spent(request: Request, day: str = Form(), spent: int = Form(ge=0, le=setup.MAX_MONEY),
                   today: str = Form(None)):
     # 잔액을 모를 때 (15): 쓴 돈으로 잔액을 거꾸로 구해 '맞나요?'로 묻는다 (R10-1)
     # 계산만 하고 저장은 안 하니 예시 사람도 해 볼 수 있다
@@ -515,8 +515,8 @@ def appointments_get(request: Request, today: str = None, day: str = None, amoun
 
 @app.post("/appointments")
 def appointments_post(request: Request, day: str = Form(), title: str = Form(min_length=1, max_length=40),
-                      amount: int = Form(ge=0), transport: str = Form(None),
-                      transport_fare: int = Form(0, ge=0), today: str = Form(None)):
+                      amount: int = Form(ge=0, le=setup.MAX_MONEY), transport: str = Form(None),
+                      transport_fare: int = Form(0, ge=0, le=setup.MAX_MONEY), today: str = Form(None)):
     user_id = current_user(request)
     if user_id is None:
         return to_start()
@@ -599,7 +599,7 @@ async def cart_capture(request: Request, shot: UploadFile = File(...), today: st
 
 @app.post("/cart/items")
 def cart_items_post(request: Request, name: str = Form(min_length=1, max_length=60),
-                    price: int = Form(ge=1), need_by: str = Form(None), today: str = Form(None)):
+                    price: int = Form(ge=1, le=setup.MAX_MONEY), need_by: str = Form(None), today: str = Form(None)):
     user_id = current_user(request)
     if user_id is None:
         return to_start()
@@ -857,7 +857,7 @@ async def chat_post(request: Request):
 
 
 @app.post("/chat/add")
-def chat_add(request: Request, name: str = Form(min_length=1, max_length=60), price: int = Form(ge=1),
+def chat_add(request: Request, name: str = Form(min_length=1, max_length=60), price: int = Form(ge=1, le=setup.MAX_MONEY),
              url: str = Form(""), today: str = Form(None)):
     # 추천 카드의 [장바구니에 담기]: 무신사 링크까지 같이 담는다
     user_id = current_user(request)

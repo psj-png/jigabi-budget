@@ -172,6 +172,16 @@ def test_쓴_돈이_잔액보다_많으면_잔액을_직접_적게_한다(conn, 
     assert r.status_code == 303 and "guess=279200" in r.headers["location"]
 
 
+def test_너무_큰_금액은_DB_오류_대신_입력_확인_화면():
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    # INT 범위(약 21억)를 넘는 값이 DB까지 가면 500이 났다. 10억 넘는 금액은 폼에서 막는다
+    client = TestClient(app)
+    r = client.post("/cart/items", data={"name": "x", "price": "3000000000"})
+    assert r.status_code == 422 and "입력한 값을 다시 확인해 주세요" in r.text
+
+
 def test_밤_잔액_어제_저장(conn, clean):
     from app.home import make_home
 

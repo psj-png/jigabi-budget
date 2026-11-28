@@ -163,7 +163,7 @@
     <input type="hidden" name="day" value="{{ c.day }}">
     {% if today_q %}<input type="hidden" name="today" value="{{ today_q }}">{% endif %}
     <label class="label" for="spent">{% if c.is_today %}오늘{% else %}어제{% endif %} 얼마 썼어요?</label>
-    <div class="money-input"><input id="spent" type="number" name="spent" min="0" inputmode="numeric" required><span>원</span></div>
+    <div class="money-input"><input id="spent" type="number" name="spent" min="0" max="1000000000" inputmode="numeric" required><span>원</span></div>
     <button type="submit" class="btn">잔액 계산하기</button>
   </form>
   {% elif c.mode == "confirm" %}
@@ -182,10 +182,10 @@
     <input type="hidden" name="day" value="{{ c.day }}">
     {% if today_q %}<input type="hidden" name="today" value="{{ today_q }}">{% endif %}
     <label class="label" for="balance">통장 앱에 보이는 숫자 그대로</label>
-    <div class="money-input"><input id="balance" type="number" name="balance" min="0" inputmode="numeric" required><span>원</span></div>
+    <div class="money-input"><input id="balance" type="number" name="balance" min="0" max="1000000000" inputmode="numeric" required><span>원</span></div>
     {% if c.form.show_income %}
     <label class="label" for="income_in">들어온 돈</label>
-    <div class="money-input"><input id="income_in" type="number" name="income_in" value="{{ c.form.income_plan }}"><span>원</span></div>
+    <div class="money-input"><input id="income_in" type="number" name="income_in" min="0" max="1000000000" value="{{ c.form.income_plan }}"><span>원</span></div>
     {% endif %}
     <button type="submit" class="btn">적기</button>
   </form>
