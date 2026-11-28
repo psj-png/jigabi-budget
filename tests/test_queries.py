@@ -150,6 +150,28 @@ def clean(conn):
     conn.commit()
 
 
+def test_밤_잔액은_0원_아래로_못_적는다(conn, clean):
+    message = balance_page.save(conn, USER_ID, date(2026, 11, 1), date(2026, 10, 31), -5000, 0)
+    assert message == balance_page.NEGATIVE
+    assert queries.get_balance_log(conn, USER_ID, date(2026, 10, 31)) is None
+
+
+def test_쓴_돈이_잔액보다_많으면_잔액을_직접_적게_한다(conn, clean):
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    # 예시 사람(둘러보기) 10/31: 아침 잔액 284,200인데 300,000을 썼다고 하면 계산한 잔액이 0 아래
+    client = TestClient(app)
+    client.get("/demo")
+    r = client.post("/balance/spent", data={"day": "2026-10-31", "spent": "300000", "today": "2026-10-31"},
+                    follow_redirects=False)
+    assert r.status_code == 200 and balance_page.TOO_MUCH in r.text
+    # 284,200원보다 적게 쓰면 그대로 '맞나요?'로 간다
+    r = client.post("/balance/spent", data={"day": "2026-10-31", "spent": "5000", "today": "2026-10-31"},
+                    follow_redirects=False)
+    assert r.status_code == 303 and "guess=279200" in r.headers["location"]
+
+
 def test_밤_잔액_어제_저장(conn, clean):
     from app.home import make_home
 

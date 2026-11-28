@@ -440,6 +440,9 @@ def balance_spent(request: Request, day: str = Form(), spent: int = Form(ge=0),
         conn.close()
     if guess is None:
         raise HTTPException(status_code=400, detail=balance_page.NO_PERIOD)
+    if guess[0] < 0:
+        # 계산한 잔액이 0 아래면 묻지 않고, 잔액을 직접 적게 한다
+        return render_home(request, user_id, now, today, str(target), error=balance_page.TOO_MUCH)
     return RedirectResponse(url_with("/", today, day=target, guess=guess[0]) + "#tonight", status_code=303)
 
 

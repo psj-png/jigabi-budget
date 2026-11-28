@@ -42,6 +42,8 @@ def _context(conn, user_id, day):
 
 
 NO_PERIOD = "앱을 시작하기 전 날짜라 적을 수 없어요"
+NEGATIVE = "잔액은 0원 이상으로 적어 주세요"
+TOO_MUCH = "쓴 돈이 통장에 있던 돈보다 많아요. 잔액을 직접 적어 주세요"
 
 
 def get_form(conn, user_id, today, day):
@@ -68,6 +70,8 @@ def save(conn, user_id, today, day, balance, income_in):
     message = _blocked(conn, user_id, today, day)
     if message:
         return message
+    if balance < 0:
+        return NEGATIVE  # 체크카드·계좌라 잔액은 0 아래로 내려가지 않는다
 
     spent = calc.spent_money(ctx["prev_balance"], income_in, ctx["fixed_out"], ctx["bought"], balance)
     queries.save_balance_log(conn, user_id, day, balance, income_in, spent)
