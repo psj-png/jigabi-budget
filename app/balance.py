@@ -46,6 +46,22 @@ NEGATIVE = "잔액은 0원 이상으로 적어 주세요"
 TOO_MUCH = "쓴 돈이 통장에 있던 돈보다 많아요. 잔액을 직접 적어 주세요"
 
 
+def now_balance(conn, user_id, day):
+    # 지금 통장 잔액(추정): 오늘 밤 잔액을 적었으면 그 값, 아니면 '쓴 돈으로 적기'에서 오늘 쓴 돈을 0으로 본 값
+    log = queries.get_balance_log(conn, user_id, day)
+    if log is not None:
+        return log["balance"]
+    guess = guess_balance(conn, user_id, day, 0)
+    return None if guess is None else guess[0]
+
+
+def over_balance(balance, total):
+    # 고른 물건 값 합이 지금 잔액보다 크면 안내 문장, 아니면 None (체크카드·계좌라 잔액보다 많이 못 산다)
+    if balance is None or total <= balance:
+        return None
+    return f"지금 통장에 약 {max(balance, 0):,}원 있어요. {total:,}원어치는 한 번에 살 수 없어요"
+
+
 def get_form(conn, user_id, today, day):
     # message가 있으면 폼 대신 그 문장을 보여준다
     form = {"day": day, "message": None, "show_income": False, "income_plan": 0,

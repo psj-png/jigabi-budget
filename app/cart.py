@@ -1,5 +1,5 @@
 # 장바구니 미리보기: make_home의 여유 돈에서 고른 물건 값을 빼 본다 (R11)
-from app import calc, queries
+from app import balance, calc, queries
 from app.home import make_home
 
 STAGES = ["빵빵", "든든", "홀쭉", "텅텅", "나방"]
@@ -38,7 +38,7 @@ def make_cart(conn, user_id, today, selected):
     recent = [i for i in all_items if i["status"] == "bought" and calc.can_return(i["bought_date"], today)]
 
     cart = {"ready": True, "planned": planned, "recent": recent, "logged": h["logged"], "ended": ended, "items": items, "now": h["stage"], "now_daily": h["daily"], "after": None,
-            "hours": None, "shortage": None, "message": None, "hours_text": None}
+            "hours": None, "shortage": None, "message": None, "hours_text": None, "over": None}
     if ended:
         cart["message"] = "이번 기간이 끝났어요. 새 기간에 다시 봐요"
         return cart
@@ -60,6 +60,8 @@ def make_cart(conn, user_id, today, selected):
     cart["message"] = f"지금은 {h['stage']}인데, {what} 사면 {stage}이 나와요"
     if short > 0:
         cart["shortage"] = f"최소 생활비를 {short:,}원 건드려요"
+
+    cart["over"] = balance.over_balance(balance.now_balance(conn, user_id, today), price_sum)
 
     cart["hours"] = calc.work_hours(price_sum, user["hourly_wage"])
     if cart["hours"] is not None:

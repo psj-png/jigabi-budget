@@ -653,6 +653,8 @@ def cart_buy(request: Request, item: list[int] = Form(default=[]), today: str = 
         h = make_home(conn, user_id, now)
     finally:
         conn.close()
+    if isinstance(count, str):
+        raise HTTPException(status_code=400, detail=count)
     # 산 뒤에는 [되돌리기] 띠를 띄운다 (19)
     toast = "bought" if count else None
     ids = ",".join(str(i) for i in item) if count else None

@@ -1,5 +1,5 @@
 # 산 것·반품·나눠 사기 저장: queries(commit 없음)를 한 트랜잭션으로 묶는다 (R14-0)
-from app import calc, queries, split
+from app import balance, calc, queries, split
 
 
 def _buy(conn, user_id, item_ids, day):
@@ -12,6 +12,11 @@ def _buy(conn, user_id, item_ids, day):
 
 
 def buy_now(conn, user_id, item_ids, day):
+    # 지금 잔액보다 많으면 사지 않고 안내 문장을 돌려준다
+    total = sum(w["price"] for w in queries.get_wish_items(conn, user_id) if w["item_id"] in item_ids)
+    over = balance.over_balance(balance.now_balance(conn, user_id, day), total)
+    if over:
+        return over
     try:
         count = _buy(conn, user_id, item_ids, day)
         conn.commit()

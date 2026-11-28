@@ -194,7 +194,9 @@
 {% if not empty %}
 <a class="btn" href="/split?{% for it in c["items"] if it.checked %}item={{ it.id }}&amp;{% endfor %}{% if today_q %}today={{ today_q }}{% endif %}">나눠 사기 추천 보기</a>
 
-{% if c.after %}
+{% if c.after and c.over %}
+<p class="warn">{{ c.over }}. 나눠 사기 추천을 봐 주세요</p>
+{% elif c.after %}
 <form method="post" action="/cart/buy">
   {% if today_q %}<input type="hidden" name="today" value="{{ today_q }}">{% endif %}
   {% for it in c["items"] if it.checked %}<input type="hidden" name="item" value="{{ it.id }}">{% endfor %}

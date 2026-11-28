@@ -182,6 +182,21 @@ def test_너무_큰_금액은_DB_오류_대신_입력_확인_화면():
     assert r.status_code == 422 and "입력한 값을 다시 확인해 주세요" in r.text
 
 
+def test_지금_잔액보다_많이는_못_산다(conn, clean_wish):
+    from app import cart, purchase
+
+    # 10/31 아침 잔액 284,200 (10/30 밤 기록). 4개 다(386,000)는 못 사고, 3개(267,000)는 된다
+    day = date(2026, 10, 31)
+    ids = {w["name"]: w["item_id"] for w in queries.get_wish_items(conn, USER_ID)}
+    four = [ids[n] for n in ("롱패딩", "니트", "목도리", "부츠")]
+    assert balance_page.now_balance(conn, USER_ID, day) == 284200
+    c = cart.make_cart(conn, USER_ID, day, four)
+    assert c["over"] == "지금 통장에 약 284,200원 있어요. 386,000원어치는 한 번에 살 수 없어요"
+    assert purchase.buy_now(conn, USER_ID, four, day) == c["over"]
+    assert all(i["status"] == "wish" for i in queries.get_items(conn, USER_ID))
+    assert cart.make_cart(conn, USER_ID, day, four[:3])["over"] is None
+
+
 def test_밤_잔액_어제_저장(conn, clean):
     from app.home import make_home
 
@@ -777,7 +792,10 @@ def test_다시_짜기_비상금을_이미_빌렸으면_그렇게_보여준다(c
 
     replan_html = Environment(loader=FileSystemLoader("app/templates")).get_template("replan.html")
     today = date(2026, 10, 31)
-    purchase.buy_now(conn, USER_ID, list(item_ids(conn).values()), today)  # 4개 386,000
+    # 4개 386,000: 지금 잔액(284,200)보다 많아 [살게요]로는 못 사지만, 비상금보다 많이 모자란 경우를 만들려고
+    # 잔액 확인 없이 바로 기록한다
+    purchase._buy(conn, USER_ID, list(item_ids(conn).values()), today)
+    conn.commit()
 
     # 처음: 161,900 모자람 -> 술자리 10,000 줄이고 비상금 100,000을 빌려도 51,900 모자람
     r = replan.make_replan(conn, USER_ID, today)

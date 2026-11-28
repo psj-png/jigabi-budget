@@ -1,7 +1,7 @@
 # 나눠 사기 추천: 이번·다음·그다음 기간의 여유 돈을 구해 calc.split_plan에 넘긴다 (R13)
 from datetime import timedelta
 
-from app import calc, queries
+from app import balance, calc, queries
 from app.home import make_home
 
 MAX_ITEMS = 8
@@ -71,9 +71,13 @@ def make_split(conn, user_id, today, selected):
 
     # (이름, 가격, 필요한 날, item_id): calc.split_plan은 앞의 세 개만 쓴다
     items = [(w["name"], w["price"], w["need_by"], w["item_id"]) for w in chosen]
-    plan = calc.split_plan(items, periods, user["comfort_daily"])
+    now_limit = balance.now_balance(conn, user_id, today)
+    plan = calc.split_plan(items, periods, user["comfort_daily"], now_limit)
     if plan is None:
-        result["message"] = "세 기간에 나눠도 나방이 나와요. 담은 걸 줄여 보세요"
+        if calc.split_plan(items, periods, user["comfort_daily"]) is not None:
+            result["message"] = f"지금 통장 잔액(약 {max(now_limit, 0):,}원)으로는 나눠 살 방법이 없어요. 담은 걸 줄여 보세요"
+        else:
+            result["message"] = "세 기간에 나눠도 나방이 나와요. 담은 걸 줄여 보세요"
         return result
 
     labels = [f"지금 · {md(today)}", f"{md(periods[1][0])} {main['name']} 들어온 뒤",

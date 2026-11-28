@@ -298,6 +298,16 @@ def test_R13_해답이_없으면_None():
     assert split_plan([("비싼 것", 2000000, None)], [이번, 다음, 그다음], 10000) is None
 
 
+def test_R13_지금_칸은_지금_잔액_이하():
+    # 10/31 기록 후(여유 돈 224,100, 25일, 잔액 284,200): 지금 니트·목도리·부츠(197,000)는 잔액 안
+    # 지금 잔액이 150,000이면 그 조합은 못 고르고, 지금 칸 합이 150,000 이하인 다른 조합이 나온다
+    이번 = (D(2026, 10, 31), 224100, 25)
+    plan = split_plan([롱패딩, 니트, 목도리, 부츠], [이번, 다음, 그다음], 10000, now_limit=150000)
+    assert plan is not None and sum(it[1] for it in plan[0]["items"]) <= 150000
+    assert split_plan([롱패딩, 니트, 목도리, 부츠], [이번, 다음, 그다음], 10000, now_limit=284200)[0]["items"] == \
+        [니트, 목도리, 부츠]
+
+
 # ---- 산 것·반품·계획 ----
 def 물건(price, status="wish", planned=None, bought=None, returned=None):
     return {"price": price, "status": status, "planned_date": planned,
