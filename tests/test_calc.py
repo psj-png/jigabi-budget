@@ -159,6 +159,11 @@ def test_R7_약속_교통비도_더한다():
     assert today_budget(date(2026, 11, 13), ROUTINES, appts, 6800) == 59900
 
 
+def test_R7_0_아래면_0():
+    # 4개를 다 산 예시(하루 여유 -6,500): 토요일 알바 교통비 3,100 - 6,500 = -3,400 -> 0
+    assert today_budget(date(2026, 10, 31), ROUTINES, APPTS, -6500) == 0
+
+
 def test_R7_하루_여유가_None이면_None():
     assert today_budget(date(2026, 11, 7), ROUTINES, APPTS, None) is None
 

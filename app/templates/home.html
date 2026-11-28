@@ -54,6 +54,7 @@
       <p class="stage-line">{{ h.stage_line }}</p>
       <div class="label">{% if h.logged %}내일{% else %}오늘{% endif %} 쓸 수 있는 돈</div>
       <div class="big-money">{{ "{:,}".format(h.budget) }}원</div>
+      {% if h.budget == 0 and h.daily < 0 %}<p class="small">하루 여유가 {{ "{:,}".format(h.daily)|replace("-", "−") }}원이라 쓸 수 있는 돈이 없어요</p>{% endif %}
     </div>
     {{ wallet(h.stage, 124) }}
   </div>
