@@ -281,14 +281,17 @@ def buy_items(conn, user_id, item_ids, day):
             f"AND status IN ('wish', 'planned') AND item_id IN ({marks})",
             (user_id, *item_ids),
         )
-        rows = cur.fetchall()
-        for r in rows:
+        done = []
+        for r in cur.fetchall():
+            # 겹친 요청이 먼저 샀으면 rowcount가 0이다: 그 물건은 빼고 돌려준다
             cur.execute(
                 "UPDATE wish_items SET status = 'bought', bought_date = %s, received_date = %s "
-                "WHERE item_id = %s AND user_id = %s",
+                "WHERE item_id = %s AND user_id = %s AND status IN ('wish', 'planned')",
                 (day, day, r["item_id"], user_id),
             )
-    return rows
+            if cur.rowcount == 1:
+                done.append(r)
+    return done
 
 
 def plan_item(conn, user_id, item_id, planned_date):
@@ -367,14 +370,17 @@ def unbuy_items(conn, user_id, item_ids, day):
             f"AND bought_date = %s AND item_id IN ({marks})",
             (user_id, day, *item_ids),
         )
-        rows = cur.fetchall()
-        for r in rows:
+        done = []
+        for r in cur.fetchall():
             cur.execute(
                 "UPDATE wish_items SET status = IF(planned_date IS NULL, 'wish', 'planned'), "
-                "bought_date = NULL, received_date = NULL WHERE item_id = %s AND user_id = %s",
-                (r["item_id"], user_id),
+                "bought_date = NULL, received_date = NULL "
+                "WHERE item_id = %s AND user_id = %s AND status = 'bought' AND bought_date = %s",
+                (r["item_id"], user_id, day),
             )
-    return rows
+            if cur.rowcount == 1:
+                done.append(r)
+    return done
 
 
 def unreturn_item(conn, user_id, item_id, day):

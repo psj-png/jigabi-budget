@@ -878,6 +878,35 @@ def test_산_것과_반품을_되돌린다(conn, clean_purchases):
     assert not purchase.unreturn_item(conn, USER_ID, ids["목도리"], today)  # 이미 산 것
 
 
+@pytest.fixture
+def conn2():
+    # 겹친 두 요청을 흉내 내려고 연결을 하나 더 연다
+    c = get_conn()
+    yield c
+    c.close()
+
+
+def test_같은_물건을_동시에_두_번_사도_잔액은_한_번만_뺀다(conn, conn2, clean_purchases):
+    ids = item_ids(conn)
+    day = date(2026, 10, 30)
+    queries.get_wish_items(conn2, USER_ID)  # 두 번째 요청이 첫 요청 commit 전에 읽기 시작
+    assert purchase.buy_now(conn, USER_ID, [ids["목도리"]], day) == 1
+    second = purchase.buy_now(conn2, USER_ID, [ids["목도리"]], day)
+    assert queries.get_balance_log(conn, USER_ID, day)["balance"] == 255200
+    assert second == 0
+
+
+def test_같은_것을_동시에_두_번_되돌려도_잔액은_한_번만_더한다(conn, conn2, clean_purchases):
+    ids = item_ids(conn)
+    day = date(2026, 10, 30)
+    purchase.buy_now(conn, USER_ID, [ids["목도리"]], day)  # 255,200
+    queries.get_items(conn2, USER_ID)
+    assert purchase.unbuy_items(conn, USER_ID, [ids["목도리"]], day) == 1
+    second = purchase.unbuy_items(conn2, USER_ID, [ids["목도리"]], day)
+    assert queries.get_balance_log(conn, USER_ID, day)["balance"] == 284200
+    assert second == 0
+
+
 def test_설정에서_돈_들어오는_날_바꾸기(conn):
     # R15: 기간 기준을 바꿔도 지금 기간은 그대로, 다음 기간은 앞 기간 다음 날부터 새 날짜로
     from app.home import make_home
