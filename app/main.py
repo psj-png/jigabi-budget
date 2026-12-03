@@ -140,8 +140,10 @@ async def form_error(request: Request, exc):
 
 # ---- 처음 (흐름 1) ----
 @app.get("/start")
-def start(request: Request, today: str = None):
-    return templates.TemplateResponse(request, "start.html", {"today_q": today})
+def start(request: Request, today: str = None, step: int = 1):
+    # 소개 세 장 (1~3). 마지막 장에 [예시로 먼저 해 보기]·[내 걸로 시작하기]
+    step = min(max(step, 1), 3)
+    return templates.TemplateResponse(request, "start.html", {"today_q": today, "step": step})
 
 
 @app.get("/demo")

@@ -7,22 +7,53 @@
 
 {% block content %}
 {% set q = ("?today=" ~ today_q) if today_q else "" %}
-<p class="start-brand">지갑이</p>
+{% set qa = ("&today=" ~ today_q) if today_q else "" %}
+{# 처음 온 사람에게 쓰는 순서대로 세 장: 내 돈 알려 주기 → 담아 보기 → 밤에 잔액. 마지막 장에서 시작 #}
+<div class="intro">
+  <div class="intro-top"><span class="start-brand">지갑이</span>{% if step < 3 %}<a href="/start?step=3{{ qa }}">건너뛰기</a>{% endif %}</div>
 
-<div class="bubble">대학생 지갑은 늘 가볍지… 그래도 같이 버텨보자!</div>
-<div class="start-char">{{ wallet("든든", 150) }}</div>
+  <div class="intro-art">
+  {% if step == 1 %}
+    <div class="fl d2">
+      <svg width="118" height="112" viewBox="0 0 118 112" role="img" aria-label="첫 설정에서 적는 세 가지: 잔액, 돈 들어오는 날, 가는 곳"><rect x="1" y="1" width="116" height="110" rx="14" fill="#FFFFFF" stroke="#E5EAF1"/>
+        <circle cx="20" cy="26" r="8" fill="#2563EB"/><path d="M16 26 l3 3 5 -6" stroke="#FFF" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="34" y="30" font-size="12" font-weight="700" fill="#191F28">잔액</text>
+        <circle cx="20" cy="56" r="8" fill="#2563EB"/><path d="M16 56 l3 3 5 -6" stroke="#FFF" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="34" y="60" font-size="12" font-weight="700" fill="#191F28">돈 들어오는 날</text>
+        <circle cx="20" cy="86" r="8" fill="#2563EB"/><path d="M16 86 l3 3 5 -6" stroke="#FFF" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="34" y="90" font-size="12" font-weight="700" fill="#191F28">가는 곳</text></svg>
+    </div>
+    <div class="ch"><div class="fl">{{ wallet("든든", 160) }}</div><div class="shadow"></div></div>
+  {% elif step == 2 %}
+    <div class="ch"><div class="fl">{{ wallet("빵빵", 140) }}</div><div class="shadow"></div></div>
+    <div class="intro-pair">
+      <svg class="intro-tag fl d1" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M9 14 h22 l-2 22 h-18 z" fill="#8B5CF6"/><path d="M14 15 v-4 a6 6 0 0 1 12 0 v4" fill="none" stroke="#5B21B6" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <svg class="intro-arrow" viewBox="0 0 34 20" aria-hidden="true"><path d="M2 10 h26 M20 3 l8 7 -8 7" fill="none" stroke="#191F28" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="ch"><div class="fl d2">{{ wallet("홀쭉", 140) }}</div><div class="shadow d2"></div></div>
+  {% else %}
+    <div class="intro-night">
+      <svg class="fl d1 intro-moon" width="70" height="60" viewBox="0 0 70 60" aria-hidden="true"><path d="M40 6 a24 24 0 1 0 22 34 a19 19 0 1 1 -22 -34 z" fill="#FFD66B"/><path d="M12 10 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 z" fill="#FFD66B"/><circle cx="22" cy="48" r="2.5" fill="#FFD66B"/></svg>
+      <div class="ch"><div class="fl">{{ wallet("든든", 170) }}</div><div class="shadow"></div></div>
+      <svg class="fl d3 intro-say" width="92" height="46" viewBox="0 0 92 46" role="img" aria-label="오늘 밤 잔액 284,200원"><rect x="1" y="1" width="90" height="40" rx="10" fill="#FFFFFF" stroke="#CBD5E1"/><path d="M70 41 l8 5 -2 -5" fill="#FFFFFF" stroke="#CBD5E1"/><text x="10" y="17" fill="#5B6573" font-size="9">오늘 밤 잔액</text><text x="10" y="32" fill="#191F28" font-size="13" font-weight="700">284,200원</text></svg>
+    </div>
+  {% endif %}
+  </div>
 
-<h1 class="start-h1">사기 전에 이번 달을 미리 보고,<br>산 뒤엔 남은 날을 다시 짜요</h1>
-
-{# 설명 대신 먼저 써 보게 (흐름 1-1): 예시가 가장 큰 버튼 #}
-<a class="btn" href="/demo{{ q }}">예시로 먼저 해 보기</a>
-<a class="btn btn-sub start-mine" href="/setup{{ q }}">내 걸로 시작하기</a>
-<p class="start-note">로그인 없이 시작해요. 기록은 이 기기, 이 브라우저에만 저장돼요.</p>
-
-{# 할 수 있는 것 세 가지: 한 칸에 하나씩 #}
-<ul class="start-list">
-  <li class="card"><span class="num">1</span><span>사고 싶은 걸 담으면 지갑이가 얼마나 홀쭉해지는지 보여줘요</span></li>
-  <li class="card"><span class="num">2</span><span>밥값·교통비 같은 최소 생활비는 끝까지 지켜요</span></li>
-  <li class="card"><span class="num">3</span><span>하루 한 번, 잔액만 알려주면 돼요</span></li>
-</ul>
+  <div class="intro-bottom">
+    <div class="intro-dots" aria-label="{{ step }}/3">{% for i in [1, 2, 3] %}<i class="{{ 'on' if i == step else '' }}"></i>{% endfor %}</div>
+    {% if step == 1 %}
+    <h1>내 돈부터<br>알려 주세요</h1>
+    <p class="sub">잔액·돈 들어오는 날·가는 곳, 1분이면 돼요<br>밥값·교통비는 먼저 떼어 둬요</p>
+    <a class="btn" href="/start?step=2{{ qa }}">다음</a>
+    {% elif step == 2 %}
+    <h1>사고 싶은 걸<br>담아 보세요</h1>
+    <p class="sub">사면 지갑이가 어떻게 되는지 먼저 보여 줘요<br>빠듯하면 나눠 사는 법도요</p>
+    <a class="btn" href="/start?step=3{{ qa }}">다음</a>
+    {% else %}
+    <h1>밤에 잔액만<br>적어 주세요</h1>
+    <p class="sub">샀다가 모자라면 남은 날을 같이 다시 짜요</p>
+    <a class="btn" href="/demo{{ q }}">예시로 먼저 해 보기</a>
+    <a class="btn btn-sub start-mine" href="/setup{{ q }}">내 걸로 시작하기</a>
+    <p class="start-note">로그인 없이 시작해요. 기록은 이 기기, 이 브라우저에만 저장돼요.</p>
+    {% endif %}
+  </div>
+</div>
 {% endblock %}

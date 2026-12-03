@@ -143,3 +143,19 @@ def test_기간은_2단계에_한_줄로_보이고_5단계에서_칩으로_미�
     done = press(client, tried, "next")  # 이걸로 할게요
     assert draft_of(done)["main"] == "1"
     assert "용돈 날(1일)마다 새로 시작" in text_of(done) and "11/27~11/30 · 4일" in text_of(done)
+
+
+def test_시작은_쓰는_순서대로_소개_세_장():
+    client = TestClient(app)
+    # 1·2장은 [다음]과 건너뛰기만, 시작 버튼 두 개는 3장에만
+    p1 = client.get("/start").text
+    assert "내 돈부터" in p1 and 'href="/start?step=2"' in p1 and "건너뛰기" in p1
+    assert 'href="/demo"' not in p1 and 'href="/setup"' not in p1
+    p2 = client.get("/start?step=2").text
+    assert "담아 보세요" in p2 and 'href="/start?step=3"' in p2
+    p3 = client.get("/start?step=3").text
+    assert "적어 주세요" in p3 and 'href="/demo"' in p3 and 'href="/setup"' in p3
+    assert "건너뛰기" not in p3 and "로그인 없이 시작해요" in p3
+    # 범위 밖 숫자는 1~3 안으로
+    assert "내 돈부터" in client.get("/start?step=0").text
+    assert "적어 주세요" in client.get("/start?step=9").text
