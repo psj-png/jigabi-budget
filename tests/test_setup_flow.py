@@ -189,3 +189,19 @@ def test_예시_사람_홈에는_처음_할_일이_없다():
     client = TestClient(app)
     client.get("/demo")
     assert "처음 할 일" not in client.get("/").text
+
+
+def test_예시_둘러보기_따라_해_보기_띠():
+    client = TestClient(app)
+    client.get("/demo")
+    # 홈에서는 ①에 테두리(next), 그 단계 화면에 가면 흰 칸(on)
+    home = client.get("/").text
+    assert "따라 해 보기" in home and '<li class="next"><a href="/cart">① 4개 체크</a>' in home
+    assert '<li class="on"><a href="/cart">' in client.get("/cart").text
+    split = client.get("/split?item=1&item=2&item=3&item=4").text
+    assert '<li class="on"><a href="/split?item=1&amp;item=2&amp;item=3&amp;item=4">' in split
+    assert all(n in split for n in ("롱패딩", "니트", "목도리", "부츠"))  # ② 링크 번호 = 예시 사람 물건 4개
+    assert '<li class="on"><a href="/appointments?day=2026-11-13#new">' in client.get("/appointments?day=2026-11-13").text
+    # 둘러보기를 나가면 띠도 없다
+    client.get("/demo/exit")
+    assert "따라 해 보기" not in client.get("/start").text

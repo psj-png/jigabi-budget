@@ -13,9 +13,19 @@
 {# today 파라미터는 모든 링크에 붙인다. 지금 화면 칸은 자식 템플릿이 active_tab으로 알려 준다 #}
 {% set q = ("?today=" ~ today_q) if today_q else "" %}
 <div class="app{% if no_nav %} no-nav{% endif %}">
-{# 예시로 보는 중 띠 (흐름 1-2): 어느 화면에서든 빠져나갈 길이 보인다. 닫기 없음 #}
+{# 예시로 보는 중 띠 (흐름 1-2): 어느 화면에서든 빠져나갈 길이 보인다. 닫기 없음
+   아래 줄은 '따라 해 보기' 세 단계. 지금 화면의 단계는 흰 칸, 홈에서는 ①에 테두리. 순서를 막지는 않는다 #}
 {% if demo and not hide_demo_bar %}
-<div class="demo-bar"><span>예시로 보는 중 · 김대학 씨의 11월</span><a href="/demo/exit">내 걸로 시작하기</a></div>
+{% set path = request.url.path %}
+<div class="demo-guide">
+  <div class="dg-top"><span>예시로 보는 중 · <b>따라 해 보기</b></span><a href="/demo/exit">내 걸로 시작하기</a></div>
+  <ol class="dg-steps">
+    <li class="{{ 'on' if path == '/cart' else ('next' if path == '/' else '') }}"><a href="/cart">① 4개 체크</a></li>
+    {# 예시 사람(seed) 장바구니 물건 번호 1~4 #}
+    <li class="{{ 'on' if path == '/split' else '' }}"><a href="/split?item=1&amp;item=2&amp;item=3&amp;item=4">② 나눠 사기</a></li>
+    <li class="{{ 'on' if path == '/appointments' else '' }}"><a href="/appointments?day=2026-11-13#new">③ 약속 미리보기</a></li>
+  </ol>
+</div>
 {% endif %}
 {% block content %}{% endblock %}
 </div>
