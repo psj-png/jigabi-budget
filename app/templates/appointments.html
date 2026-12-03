@@ -28,18 +28,24 @@
     {% set cls = (" in" if in_period else "") ~ (" first" if in_period and (d == now or loop.first) else "") ~ (" last" if in_period and (d == period_end or loop.last) else "") %}
     {% if d.month != month.month %}<span class="cal-day"></span>
     {% elif d < now %}<span class="cal-day past"><span class="n">{{ d.day }}</span></span>
-    {% else %}<a class="cal-day{{ cls }}{% if d == now %} today{% endif %}{% if d == day %} on{% endif %}" href="/appointments?day={{ d }}{{ dq }}#new"{% if d == day %} aria-current="date"{% endif %}><span class="n">{{ d.day }}</span>{% if d in appt_days %}<i class="cal-dot" aria-label="약속 있음"></i>{% endif %}</a>{% endif %}
+    {% else %}<a class="cal-day{{ cls }}{% if d == now %} today{% endif %}{% if d == day %} on{% endif %}" href="/appointments?day={{ d }}{{ dq }}#new"{% if d == day %} aria-current="date"{% endif %}><span class="n">{{ d.day }}</span>{% if d in appt_days or d in income_days or d in plan_days %}<span class="cal-marks">{% if d in income_days %}<i class="m-in" aria-label="수입"></i>{% endif %}{% if d in appt_days %}<i class="m-appt" aria-label="약속 있음"></i>{% endif %}{% if d in plan_days %}<i class="m-plan" aria-label="구매 예정"></i>{% endif %}</span>{% endif %}</a>{% endif %}
     {% endfor %}{% endfor %}
   </div>
-  <p class="cal-key">{% if period_end %}<span><i class="k-in"></i>이번 기간 남은 날 (~{{ period_end.month }}/{{ period_end.day }})</span>{% endif %}<span><i class="k-dot"></i>약속 있는 날</span></p>
+  <p class="cal-key">{% if period_end %}<span><i class="k-in"></i>이번 기간 남은 날 (~{{ period_end.month }}/{{ period_end.day }})</span>{% endif %}<span><i class="m-in"></i>수입</span><span><i class="m-appt"></i>약속</span><span><i class="m-plan"></i>구매 예정</span></p>
 </section>
 
 {# b) 고른 날: 그날 가는 곳·약속, 바로 아래에서 약속 넣기 #}
 <section class="card" id="new">
   <div class="day-head"><b>{{ day.month }}월 {{ day.day }}일 ({{ days[day.weekday()] }}){% if day == now %} · 오늘{% endif %}</b></div>
   <p class="small">{% if places %}{{ places|join(", ") }} 가는 날{% else %}가는 곳 없는 날{% endif %}{% if day_appts %} · 약속 {{ day_appts|length }}개{% endif %}</p>
+  {% for m in day_money %}
+  <div class="row day-ev"><i class="m-in"></i><span class="row-main"><b>{{ m.name }}</b><span class="row-sub">수입{% if m.is_main %} · 기간 시작{% endif %}</span></span><span class="row-end"><b class="ev-plus">+{{ "{:,}".format(m.amount) }}원</b></span></div>
+  {% endfor %}
+  {% for it in day_plans %}
+  <div class="row day-ev"><i class="m-plan"></i><span class="row-main"><b>{{ it.name }}</b><span class="row-sub">구매 예정</span></span><span class="row-end"><b>{{ "{:,}".format(it.price) }}원</b></span></div>
+  {% endfor %}
   {% for a in day_appts %}
-  <div class="row"><span class="row-main"><b>{{ a.title }}</b></span><span class="row-end"><b>{{ "{:,}".format(a.amount + a.transport_fare) }}원</b></span></div>
+  <div class="row day-ev"><i class="m-appt"></i><span class="row-main"><b>{{ a.title }}</b><span class="row-sub">약속</span></span><span class="row-end"><b>{{ "{:,}".format(a.amount + a.transport_fare) }}원</b></span></div>
   {% endfor %}
   <form method="post" action="/appointments">
     <input type="hidden" name="day" value="{{ day }}">

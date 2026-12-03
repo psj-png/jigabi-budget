@@ -68,7 +68,7 @@
     ("최소 생활비", h.min_living, "#93C5FD"),
     ("여유 돈", h.free, "#2563EB"),
   ] %}
-  {% if h.items_out != 0 %}{% set parts = parts + [("산 것·살 계획", h.items_out, "#94A3B8")] %}{% endif %}
+  {% if h.items_out != 0 %}{% set parts = parts + [("산 것·구매 예정", h.items_out, "#94A3B8")] %}{% endif %}
   {% if h.repay != 0 %}{% set parts = parts + [("비상금 상환", h.repay, "#64748B")] %}{% endif %}
   {% if h.saved %}{% set parts = parts + [("모아 둘 돈", h.saved, "#0B7A4B")] %}{% endif %}
   <details class="more">

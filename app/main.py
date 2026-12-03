@@ -482,6 +482,19 @@ def appointments_get(request: Request, today: str = None, day: str = None, amoun
         next_month = (first_of + timedelta(days=31)).strftime("%Y-%m")
         appt_days = {a["appt_date"] for a in appts}
         day_appts = [a for a in appts if a["appt_date"] == target]
+        # 달력에 수입·구매 예정도 점으로 (보이는 달에서 오늘부터). 고른 날 칸에는 그날 것을 줄로
+        income_days, plan_days, day_money, day_plans = set(), set(), [], []
+        for inc in queries.get_incomes(conn, user_id):
+            d = calc.income_date(first_of.year, first_of.month, inc["day_of_month"])
+            if d >= now:
+                income_days.add(d)
+            if calc.income_date(target.year, target.month, inc["day_of_month"]) == target:
+                day_money.append(inc)
+        for it in queries.get_items(conn, user_id):
+            if it["status"] == "planned" and it["planned_date"]:
+                plan_days.add(it["planned_date"])
+                if it["planned_date"] == target:
+                    day_plans.append(it)
         h = make_home(conn, user_id, now)
         period_end = h["end"] if h["ready"] else None
 
@@ -510,6 +523,7 @@ def appointments_get(request: Request, today: str = None, day: str = None, amoun
         "transport_on": transport_on, "fare_amount": fare_amount, "look": look,
         "places": places, "weeks": weeks, "month": first_of, "prev_month": prev_month,
         "next_month": next_month, "appt_days": appt_days, "day_appts": day_appts, "period_end": period_end,
+        "income_days": income_days, "plan_days": plan_days, "day_money": day_money, "day_plans": day_plans,
     })
 
 

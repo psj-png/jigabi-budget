@@ -280,6 +280,36 @@ def clean_appts(conn):
     conn.commit()
 
 
+@pytest.fixture
+def coat_planned(conn):
+    # 나눠 사기에서 롱패딩을 11/25(알바비 날)에 사기로 한 상태. 끝나면 되돌린다
+    with conn.cursor() as cur:
+        cur.execute("UPDATE wish_items SET status = 'planned', planned_date = %s WHERE user_id = %s AND name = %s",
+                    (date(2026, 11, 25), USER_ID, "롱패딩"))
+    conn.commit()
+    yield
+    with conn.cursor() as cur:
+        cur.execute("UPDATE wish_items SET status = 'wish', planned_date = NULL WHERE user_id = %s AND name = %s",
+                    (USER_ID, "롱패딩"))
+    conn.commit()
+
+
+def test_달력에_수입과_구매_예정(coat_planned):
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    client = TestClient(app)
+    client.get("/demo")  # 예시 사람, 오늘 10/31
+    page = client.get("/appointments?day=2026-11-25").text
+    # 11월 달력 점: 수입 11/1 용돈·11/25 알바비, 약속 11/7 술자리, 구매 예정 11/25 롱패딩
+    assert page.count('class="m-in" aria-label="수입"') == 2
+    assert page.count('aria-label="약속 있음"') == 1
+    assert page.count('aria-label="구매 예정"') == 1
+    # 고른 날 11/25 칸에 그날 것이 줄로
+    assert "수입 · 기간 시작" in page and "+420,000원" in page
+    assert "롱패딩" in page and "189,000원" in page
+
+
 def test_약속_추가하고_지우기(conn, clean_appts):
     from app.home import make_home
 
