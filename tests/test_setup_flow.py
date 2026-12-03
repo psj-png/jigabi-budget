@@ -159,3 +159,33 @@ def test_시작은_쓰는_순서대로_소개_세_장():
     # 범위 밖 숫자는 1~3 안으로
     assert "내 돈부터" in client.get("/start?step=0").text
     assert "적어 주세요" in client.get("/start?step=9").text
+
+
+def finish_setup(client):
+    # 1/5 ~ 5/5를 [다음]으로 넘기고 [완료]. 새 사람 홈(11/27)을 돌려준다
+    page = press(client, to_step4(client), "next")
+    reader = FormReader()
+    reader.feed(page)
+    r = client.post("/setup/done", data={"draft": dict(reader.fields)["draft"], "today": TODAY})
+    assert r.status_code == 200
+    return r.text
+
+
+def test_새_사람_홈에_처음_할_일():
+    client = TestClient(app)
+    home = text_of(finish_setup(client))
+    # 첫 설정은 이미 한 것 (1/4). 이 카드가 있는 동안 장바구니 한 줄 카드는 안 보인다
+    assert "처음 할 일 1/4" in home and "사고 싶은 게 있나요?" not in home
+    # 물건을 하나 담으면 저절로 2/4
+    client.post("/cart/items", data={"name": "겨울 패딩", "price": "159000", "today": TODAY})
+    assert "처음 할 일 2/4" in text_of(client.get(f"/?today={TODAY}").text)
+    # 닫으면 다시 안 보이고 장바구니 카드가 돌아온다
+    home = text_of(client.post("/guide/close", data={"today": TODAY}).text)
+    assert "처음 할 일" not in home and "장바구니에 1개 있어요" in home
+    client.post("/settings/delete", data={"today": TODAY})  # 테스트로 만든 사람 지우기
+
+
+def test_예시_사람_홈에는_처음_할_일이_없다():
+    client = TestClient(app)
+    client.get("/demo")
+    assert "처음 할 일" not in client.get("/").text

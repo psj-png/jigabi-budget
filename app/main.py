@@ -13,10 +13,11 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app import balance as balance_page
 from app import ai, calc, cart, plan, purchase, queries, replan, settings, setup, shop, split
 from app.db import get_conn
-from app.home import make_home
+from app.home import make_guide, make_home
 
 COOKIE_NAME = "jigabi_id"
 DEMO_COOKIE = "jigabi_demo"  # 둘러보기 중 표시. 내 쿠키(jigabi_id)는 건드리지 않는다
+GUIDE_COOKIE = "jigabi_guide"  # 홈 '처음 할 일' 카드를 닫으면 "off"
 # db/seed.sql 예시 사람의 public_id
 SEED_PUBLIC_ID = "3f6b2a1c-7d4e-4b8a-9c2d-1e5f6a7b8c9d"
 # 예시 사람은 이 날로 고정해서 보여준다 (R16): seed 기간 10/30~11/24의 둘째 날
@@ -361,12 +362,15 @@ def render_home(request, user_id, now, today, day=None, mode=None, guess=None, e
     conn = get_conn()
     try:
         data = make_home(conn, user_id, now)
-        card = summary = None
+        card = summary = guide = None
         wish_count = 0
         if data["ready"]:
             target = pick_card_day(conn, user_id, now, day, bool(today) or is_demo(request))
             card = balance_page.make_card(conn, user_id, now, target, mode, guess, edit, error)
             wish_count = len(queries.get_wish_items(conn, user_id))
+            # 처음 할 일: 새 사람에게만 (예시 사람은 위쪽 '따라 해 보기' 띠로 안내)
+            if not is_demo(request) and request.cookies.get(GUIDE_COOKIE) != "off":
+                guide = make_guide(conn, user_id, data["period_start"], now)
             if data["end"] == now:
                 # 기간 끝 카드 (18): 이번 기간 기록 요약
                 logs = queries.get_balance_logs(conn, user_id, data["period_start"], now)
@@ -375,7 +379,7 @@ def render_home(request, user_id, now, today, day=None, mode=None, guess=None, e
     finally:
         conn.close()
     return templates.TemplateResponse(request, "home.html", {
-        "h": data, "card": card, "summary": summary, "wish_count": wish_count, "today_q": today,
+        "h": data, "card": card, "summary": summary, "wish_count": wish_count, "today_q": today, "guide": guide,
         "ai_on": ai.enabled(),
     })
 
@@ -390,6 +394,14 @@ def home(request: Request, today: str = None, day: str = None, mode: str = None,
     now = pick_now(request, today)
     guess_value = int(guess) if guess and guess.lstrip("-").isdigit() else None
     return render_home(request, user_id, now, today, day, mode, guess_value, edit == "1")
+
+
+@app.post("/guide/close")
+def guide_close(today: str = Form(None)):
+    # 처음 할 일 카드 닫기 (이 브라우저에서 다시 안 보임)
+    response = RedirectResponse(url_with("/", today), status_code=303)
+    response.set_cookie(GUIDE_COOKIE, "off", httponly=True, samesite="lax", max_age=365 * 24 * 3600)
+    return response
 
 
 @app.get("/balance")
@@ -1234,4 +1246,5 @@ def settings_delete_post(request: Request, today: str = Form(None)):
         conn.close()
     response = RedirectResponse(url_with("/start", today), status_code=303)
     response.delete_cookie(COOKIE_NAME)
+    response.delete_cookie(GUIDE_COOKIE)  # 새로 시작하면 처음 할 일도 다시
     return response

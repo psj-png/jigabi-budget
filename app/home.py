@@ -186,3 +186,22 @@ def money_routines(conn, user_id):
                              "start_date": c["day"], "end_date": c["day"],
                              "meals_out": -1, "meal_price": c["amount"], "round_trip_fare": 0})
     return routines
+
+
+def make_guide(conn, user_id, period_start, today):
+    # 처음 할 일 네 가지. 이미 있는 기록으로 한 것을 체크한다 (따로 저장하지 않음)
+    # 다 했으면 None (카드를 안 보인다)
+    steps = [
+        ("내 돈 알려 주기", "첫 설정 끝", True, "/settings"),
+        ("사고 싶은 것 하나 담아 보기", "사면 지갑이가 어떻게 되는지 봐요",
+         bool(queries.get_items(conn, user_id)), "/cart"),
+        ("이번 달 약속 넣기", "회식·생일처럼 돈 드는 날",
+         bool(queries.get_appointments(conn, user_id)), "/appointments"),
+        ("오늘 밤 잔액 적기", "하루 한 번이면 돼요",
+         bool(queries.get_balance_logs(conn, user_id, period_start, today)), "#tonight"),
+    ]
+    done = sum(1 for s in steps if s[2])
+    if done == len(steps):
+        return None
+    return {"steps": [{"label": a, "sub": b, "done": c, "href": d} for a, b, c, d in steps],
+            "done": done, "total": len(steps), "pct": done * 100 // len(steps)}

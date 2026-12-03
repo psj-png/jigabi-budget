@@ -723,3 +723,24 @@ h1, h2, .big-money, .top h1, .page-title h1 { letter-spacing: -0.5px; }
 .cal-grid.gap-bottom { margin-bottom: 14px; }
 .period-sum { display: flex; justify-content: space-between; align-items: baseline; margin: 12px 0 4px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 16px; }
 .period-sum span { color: var(--muted); font-size: 14px; }
+
+/* 홈 '처음 할 일' (새 사람): 한 것은 체크, 다 하거나 닫으면 사라짐 */
+.guide-head { display: flex; align-items: center; gap: 8px; }
+.guide-head b { font-size: 16px; }
+.guide-head form { margin-left: auto; }
+.guide-count { font-size: 13px; font-weight: 700; color: var(--blue); }
+.guide-x { display: flex; width: 44px; height: 44px; margin: -10px -10px -10px 0; align-items: center; justify-content: center; border: 0; background: none; cursor: pointer; }
+.guide-x svg { width: 18px; height: 18px; stroke: #8B95A1; stroke-width: 2; stroke-linecap: round; fill: none; }
+.guide-bar { height: 6px; margin: 10px 0 6px; border-radius: 3px; background: #EEF1F5; overflow: hidden; }
+.guide-bar i { display: block; height: 100%; border-radius: 3px; background: var(--blue); }
+.guide-list { list-style: none; margin: 0; padding: 0; }
+.guide-list li a { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 0; color: var(--text); text-decoration: none; border-top: 1px solid #F0F2F5; }
+.guide-list li:first-child a { border-top: 0; }
+.gnum { flex: none; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: #EAF1FF; color: var(--blue); font-size: 13px; font-weight: 700; }
+.gnum svg { width: 16px; height: 16px; stroke: #FFFFFF; stroke-width: 2.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.guide-list li.g-ok .gnum { background: var(--blue); }
+.gtext { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.gtext b { font-size: 15px; font-weight: 600; }
+.gtext small { font-size: 12px; color: var(--muted); }
+.guide-list li.g-ok .gtext b { color: #8B95A1; font-weight: 500; }
+.guide-list .rc-go { flex: none; width: 18px; height: 18px; stroke: #8B95A1; stroke-width: 2; fill: none; }

@@ -111,12 +111,30 @@
   </details>
 </section>
 
+{# 처음 할 일 (새 사람): 있는 동안은 장바구니 한 줄 카드 대신 #}
+{% if guide %}
+<section class="card guide">
+  <div class="guide-head"><b>처음 할 일</b><span class="guide-count">{{ guide.done }}/{{ guide.total }}</span>
+    <form method="post" action="/guide/close">{% if today_q %}<input type="hidden" name="today" value="{{ today_q }}">{% endif %}<button type="submit" class="guide-x" aria-label="처음 할 일 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form></div>
+  <div class="guide-bar"><i style="width: {{ guide.pct }}%"></i></div>
+  <ol class="guide-list">
+    {% for st in guide.steps %}
+    <li class="{{ 'g-ok' if st.done else '' }}"><a href="{{ st.href if st.href.startswith('#') else st.href ~ q }}">
+      <span class="gnum">{% if st.done %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>{% else %}{{ loop.index0 }}{% endif %}</span>
+      <span class="gtext"><b>{{ st.label }}</b><small>{{ st.sub }}</small></span>
+      {% if not st.done %}<svg class="rc-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>{% endif %}
+    </a></li>
+    {% endfor %}
+  </ol>
+</section>
+{% else %}
 {# 장바구니 안내: 한 줄 카드 (누르면 장바구니) #}
 <a class="row-card" href="/cart{{ q }}">
   <span class="rc-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg></span>
   <span class="rc-text">{% if wish_count %}<b>장바구니에 {{ wish_count }}개 있어요</b><small>사면 지갑이가 어떻게 될까요?</small>{% else %}<b>사고 싶은 게 있나요?</b><small>사기 전에 지갑이가 얼마나 홀쭉해지는지 봐요</small>{% endif %}</span>
   <svg class="rc-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
 </a>
+{% endif %}
 
 {# 13~15 밤 잔액 카드: 적기 전 / 쓴 돈으로 / 맞나요? / 적은 뒤가 모두 이 자리에서 바뀐다 #}
 {% if card %}
