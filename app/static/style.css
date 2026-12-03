@@ -27,6 +27,8 @@ body {
   font-size: 15px;
   line-height: 1.5;
   touch-action: manipulation;  /* 두 번 눌러 확대되지 않게 */
+  word-break: keep-all;  /* 한국어가 낱말 중간에서 끊기지 않게 */
+  overflow-wrap: break-word;
 }
 
 .app {
@@ -515,6 +517,8 @@ body:has(input:focus, textarea:focus) .fab { display: none; }
 /* 채팅 버튼: 말풍선 대신 빵빵 지갑이 */
 .fab { background: #FFFFFF; border: 2px solid var(--blue-soft); box-shadow: 0 6px 18px rgba(16, 24, 40, 0.18); width: 60px; height: 60px; }
 .fab .jg { display: block; width: 46px; height: 37px; fill: initial; stroke: none; }
+/* 넓은 화면(PC)에선 가운데 칸 밖에 둬서 금액을 가리지 않게 */
+@media (min-width: 640px) { .fab { right: calc(50% - 286px); } }
 
 /* 두 칸 전환 (홈 밤 잔액) */
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 4px 0 12px; border-radius: 12px; background: var(--line); }

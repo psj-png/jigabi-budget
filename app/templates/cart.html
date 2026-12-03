@@ -106,6 +106,8 @@
     </div>
     {% endif %}
   </div>
+  {# 잔액보다 많이 고르면 첫 화면에서 바로 보이게 결과 카드 안에 둔다 #}
+  {% if c.after and c.over %}<p class="warn" style="margin: 12px 0 0">{{ c.over }}. 나눠 사기 추천을 봐 주세요</p>{% endif %}
 </section>
 
 {# c) 담은 것 #}
@@ -194,9 +196,7 @@
 {% if not empty %}
 <a class="btn" href="/split?{% for it in c["items"] if it.checked %}item={{ it.id }}&amp;{% endfor %}{% if today_q %}today={{ today_q }}{% endif %}">나눠 사기 추천 보기</a>
 
-{% if c.after and c.over %}
-<p class="warn">{{ c.over }}. 나눠 사기 추천을 봐 주세요</p>
-{% elif c.after %}
+{% if c.after and not c.over %}
 <form method="post" action="/cart/buy">
   {% if today_q %}<input type="hidden" name="today" value="{{ today_q }}">{% endif %}
   {% for it in c["items"] if it.checked %}<input type="hidden" name="item" value="{{ it.id }}">{% endfor %}

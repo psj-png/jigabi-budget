@@ -75,7 +75,7 @@
     <summary>자세히 보기</summary>
     {% if h.budget is not none %}
     <div class="chips">
-      <span class="chip">최소 생활비 {{ "{:,}".format(h.today_min) }}원</span>
+      <span class="chip">오늘 최소 생활비 {{ "{:,}".format(h.today_min) }}원</span>
       {% if h.today_appt %}<span class="chip chip-appt">약속 {{ "{:,}".format(h.today_appt) }}원</span>{% endif %}
       <span class="chip chip-blue">하루 여유 {{ "{:,}".format(h.daily) }}원</span>
     </div>
