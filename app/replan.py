@@ -1,8 +1,8 @@
 # 다시 짜기(R14): 산 뒤 여유 돈이 모자라면 반품 -> 약속 줄이기 -> 비상금 순으로 메운다
 from datetime import timedelta
 
-from app import calc, queries
-from app.home import make_home
+from app import balance, calc, purchase, queries
+from app.home import ensure_period, make_home
 
 
 def _appts_to_cut(conn, user_id, today, h):
@@ -75,3 +75,17 @@ def save_replan(conn, user_id, today, cuts):
         conn.rollback()
         raise
     return None
+
+
+def preview_after_buying(conn, user_id, today, item_ids):
+    # 예시 사람(R16)용: 저장하지 않고 '샀다면' 다시 짜기를 보여 준다
+    # 한 트랜잭션 안에서 산 걸로 바꿔 계산하고 되돌린다. 지금 잔액보다 많으면 None (R13)
+    total = sum(w["price"] for w in queries.get_wish_items(conn, user_id) if w["item_id"] in item_ids)
+    if balance.over_balance(balance.now_balance(conn, user_id, today), total):
+        return None
+    ensure_period(conn, user_id, today)  # 기간 행을 여기서 먼저 만들어 둔다 (아래 계산 중에 commit이 없게)
+    try:
+        purchase._buy(conn, user_id, item_ids, today)
+        return make_replan(conn, user_id, today)
+    finally:
+        conn.rollback()

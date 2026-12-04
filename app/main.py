@@ -784,6 +784,29 @@ def replan_get(request: Request, today: str = None, talked: str = None):
     return templates.TemplateResponse(request, "replan.html", {"r": data, "today_q": today, "now": now, "ai_on": ai.enabled(), "talked": bool(talked)})
 
 
+@app.get("/replan/preview")
+def replan_preview(request: Request, today: str = None, item: list[int] = Query(default=[])):
+    # 예시 사람은 살 수 없으니(R16) 장바구니의 [샀다면? 다시 짜기 보기]로 같은 화면을 저장 없이 본다
+    user_id = current_user(request)
+    if user_id is None:
+        return to_start()
+    pairs = ([f"today={today}"] if today else []) + [f"item={x}" for x in item]
+    back = "/cart" + ("?" + "&".join(pairs) if pairs else "")  # 고른 물건 그대로 장바구니로
+    if not is_demo(request) or not item:
+        return RedirectResponse(back, status_code=303)
+    now = pick_now(request, today)
+
+    conn = get_conn()
+    try:
+        data = replan.preview_after_buying(conn, user_id, now, item)
+    finally:
+        conn.close()
+    if data is None:  # 지금 잔액보다 많다: 장바구니에 그 안내가 있다
+        return RedirectResponse(back, status_code=303)
+    return templates.TemplateResponse(request, "replan.html", {"r": data, "today_q": today, "now": now, "ai_on": ai.enabled(), "talked": False,
+                                                               "preview": True, "items": item})
+
+
 @app.post("/replan")
 async def replan_post(request: Request):
     user_id = current_user(request)

@@ -196,7 +196,11 @@
 {% if not empty %}
 <a class="btn" href="/split?{% for it in c["items"] if it.checked %}item={{ it.id }}&amp;{% endfor %}{% if today_q %}today={{ today_q }}{% endif %}">나눠 사기 추천 보기</a>
 
-{% if c.after and not c.over %}
+{% if c.after and not c.over and demo and c.after.short > 0 %}
+{# 예시 사람은 살 수 없으니(R16) 저장 없이 다시 짜기를 미리 본다 #}
+<a class="btn btn-sub" href="/replan/preview?{% for it in c["items"] if it.checked %}item={{ it.id }}&amp;{% endfor %}{% if today_q %}today={{ today_q }}{% endif %}">샀다면? 다시 짜기 보기</a>
+<p class="center-note">예시라 실제로 사지는 않아요</p>
+{% elif c.after and not c.over %}
 <form method="post" action="/cart/buy">
   {% if today_q %}<input type="hidden" name="today" value="{{ today_q }}">{% endif %}
   {% for it in c["items"] if it.checked %}<input type="hidden" name="item" value="{{ it.id }}">{% endfor %}

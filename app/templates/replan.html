@@ -6,9 +6,15 @@
 {% block content %}
 {% set q = ("?today=" ~ today_q) if today_q else "" %}
 <div class="top">
+  {% if preview %}
+  <a class="back" href="/cart?{% for i in items %}item={{ i }}&amp;{% endfor %}{% if today_q %}today={{ today_q }}{% endif %}" aria-label="장바구니로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <h1>샀다면 · 다시 짜기</h1>
+  {% else %}
   <a class="back" href="/{{ q }}" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
   <h1>샀어요 · 다시 짜기</h1>
+  {% endif %}
 </div>
+{% if preview %}<p class="notice">예시라 실제로 사지 않았어요. 샀다면 이렇게 다시 짜요</p>{% endif %}
 
 {% if not r.ready %}
 <div class="card"><p>먼저 설정이 필요해요.</p></div>

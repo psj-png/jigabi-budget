@@ -310,6 +310,34 @@ def test_달력에_수입과_구매_예정(coat_planned):
     assert "롱패딩" in page and "189,000원" in page
 
 
+def test_예시에서_샀다면_다시_짜기(conn):
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    client = TestClient(app)
+    client.get("/demo")  # 예시 사람, 오늘 10/31
+    # 롱패딩·니트·목도리(267,000원)를 고르면 [그래도 지금 살게요] 대신 미리보기 링크
+    cart = client.get("/cart?item=1&item=2&item=3").text
+    assert "샀다면? 다시 짜기 보기" in cart and "그래도 지금 살게요" not in cart
+    page = client.get("/replan/preview?item=1&item=2&item=3").text
+    assert "실제로 사지 않았어요" in page and "267,000원 반영했어요" in page
+    assert "최소 생활비가 42,900원 모자라요" in page and "32,900원" in page  # 술자리 10,000 줄이고 비상금 32,900 (R14)
+    # 저장된 건 없다: 예시 사람 물건은 그대로 사기 전, 비상금도 그대로
+    conn.commit()  # 이 연결의 읽기 시점을 지금으로
+    with conn.cursor() as cur:
+        cur.execute("SELECT COUNT(*) AS n FROM wish_items WHERE user_id = %s AND status = 'bought'", (USER_ID,))
+        assert cur.fetchone()["n"] == 0
+        cur.execute("SELECT emergency_fund FROM users WHERE user_id = %s", (USER_ID,))
+        assert cur.fetchone()["emergency_fund"] == 100000
+    # 4개(386,000원)는 지금 잔액 284,200원보다 많아서 장바구니로 돌아간다
+    r = client.get("/replan/preview?item=1&item=2&item=3&item=4", follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/cart?item=1&item=2&item=3&item=4"
+    # 둘러보기가 아니면 미리보기는 없다
+    client.get("/demo/exit")
+    r = client.get("/replan/preview?item=1", follow_redirects=False)
+    assert r.status_code == 303 and "/replan" not in r.headers["location"]
+
+
 def test_약속_추가하고_지우기(conn, clean_appts):
     from app.home import make_home
 
