@@ -100,7 +100,7 @@ def demo_stop(request):
         return None
     ref = urlsplit(request.headers.get("referer", ""))
     path = ref.path if ref.path.startswith("/") and not ref.path.startswith("//") else "/"
-    back = drop_params(path, ref.query, ["sheet", "toast", "ids"])
+    back = drop_params(path, ref.query, ["sheet", "toast", "ids", "pick"])
     return RedirectResponse(back + ("&" if "?" in back else "?") + "sheet=demo", status_code=303)
 
 
@@ -464,7 +464,7 @@ def balance_spent(request: Request, day: str = Form(), spent: int = Form(ge=0, l
 @app.get("/appointments")
 def appointments_get(request: Request, today: str = None, day: str = None, amount: str = None,
                      title: str = "", transport: str = None, transport_fare: str = None,
-                     preview: str = None, month: str = None):
+                     preview: str = None, month: str = None, pick: str = None):
     user_id = current_user(request)
     if user_id is None:
         return to_start()
@@ -511,6 +511,8 @@ def appointments_get(request: Request, today: str = None, day: str = None, amoun
                     day_plans.append(it)
         h = make_home(conn, user_id, now)
         period_end = h["end"] if h["ready"] else None
+        # 달력 아래 이번 기간 줄의 [바꾸기]: 돈 들어오는 날마다 이번 기간이 언제 끝나는지 (R15)
+        choices = settings.period_choices(conn, user_id, now, h) if pick == "period" and h["ready"] else None
 
         # 금액이 정해졌으면 넣은 뒤 하루 여유를 미리 본다 (R11과 같은 calc.preview)
         # 교통비 체크는 [미리보기]로 온 경우 그 상태, 금액 칩으로 온 경우 기본값
@@ -538,7 +540,26 @@ def appointments_get(request: Request, today: str = None, day: str = None, amoun
         "places": places, "weeks": weeks, "month": first_of, "prev_month": prev_month,
         "next_month": next_month, "appt_days": appt_days, "day_appts": day_appts, "period_end": period_end,
         "income_days": income_days, "plan_days": plan_days, "day_money": day_money, "day_plans": day_plans,
+        "period_start": h["period_start"] if h["ready"] else None,
+        "days_left": h["days_left"] if h["ready"] else None, "choices": choices,
     })
+
+
+@app.post("/appointments/period")
+def appointments_period(request: Request, income_id: int = Form(), today: str = Form(None)):
+    # 약속 달력의 [바꾸기] 시트에서 고른 돈 들어오는 날로 이번 기간 끝날을 바꾼다 (R15)
+    user_id = current_user(request)
+    if user_id is None:
+        return to_start()
+    stop = demo_stop(request)
+    if stop:
+        return stop
+    conn = get_conn()
+    try:
+        settings.change_main(conn, user_id, income_id, parse_date(today, date.today()))
+    finally:
+        conn.close()
+    return saved("/appointments", today)
 
 
 @app.post("/appointments")
@@ -1044,7 +1065,7 @@ async def money_add(request: Request, kind: str):
 
 @app.post("/settings/money/incomes/{row_id}/main")
 def money_main(request: Request, row_id: int, today: str = Form(None)):
-    # 기간 기준 바꾸기: 지금 기간은 그대로, 다음 기간부터 새 날짜로 끊는다 (R15)
+    # 기간 기준 바꾸기: 지금 기간은 끝날만 새 기준으로, 다음 기간부터는 새 날짜로 끊는다 (R15)
     user_id = current_user(request)
     if user_id is None:
         return to_start()
@@ -1053,7 +1074,7 @@ def money_main(request: Request, row_id: int, today: str = Form(None)):
         return stop
     conn = get_conn()
     try:
-        queries.set_main_income(conn, user_id, row_id)
+        settings.change_main(conn, user_id, row_id, parse_date(today, date.today()))
     finally:
         conn.close()
     return saved("/settings/incomes", today)

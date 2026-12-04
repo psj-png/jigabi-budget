@@ -31,7 +31,14 @@
     {% else %}<a class="cal-day{{ cls }}{% if d == now %} today{% endif %}{% if d == day %} on{% endif %}" href="/appointments?day={{ d }}{{ dq }}#new"{% if d == day %} aria-current="date"{% endif %}><span class="n">{{ d.day }}</span>{% if d in appt_days or d in income_days or d in plan_days %}<span class="cal-marks">{% if d in income_days %}<i class="m-in" aria-label="수입"></i>{% endif %}{% if d in appt_days %}<i class="m-appt" aria-label="약속 있음"></i>{% endif %}{% if d in plan_days %}<i class="m-plan" aria-label="구매 예정"></i>{% endif %}</span>{% endif %}</a>{% endif %}
     {% endfor %}{% endfor %}
   </div>
-  <p class="cal-key">{% if period_end %}<span><i class="k-in"></i>이번 기간 남은 날 (~{{ period_end.month }}/{{ period_end.day }})</span>{% endif %}<span><i class="m-in"></i>수입</span><span><i class="m-appt"></i>약속</span><span><i class="m-plan"></i>구매 예정</span></p>
+  {% if period_end %}
+  {# 이번 기간 한 줄과 [바꾸기]: 돈 들어오는 날을 골라 이번 기간 끝날을 바꾼다 (R15) #}
+  <div class="period-now">
+    <span><b>이번 기간</b> {{ period_start.month }}/{{ period_start.day }} ~ {{ period_end.month }}/{{ period_end.day }} · 남은 {{ days_left }}일</span>
+    <a class="btn-small" href="/appointments?pick=period&amp;day={{ day }}{{ dq }}">바꾸기</a>
+  </div>
+  {% endif %}
+  <p class="cal-key">{% if period_end %}<span><i class="k-in"></i>이번 기간 남은 날</span>{% endif %}<span><i class="m-in"></i>수입</span><span><i class="m-appt"></i>약속</span><span><i class="m-plan"></i>구매 예정</span></p>
 </section>
 
 {# b) 고른 날: 그날 가는 곳·약속, 바로 아래에서 약속 넣기 #}
@@ -114,5 +121,26 @@
   <p class="small">다가오는 약속이 없어요. 달력에서 날을 눌러 넣을 수 있어요.</p>
   {% endif %}
 </section>
+
+{% if choices %}
+{# [바꾸기] 시트: 돈 들어오는 날마다 이번 기간이 언제 끝나는지 보고 고른다. 시작일·시작 잔액은 그대로 #}
+<div class="sheet-dim"></div>
+<section class="sheet" role="dialog" aria-modal="true" aria-labelledby="basis-title">
+  <h2 id="basis-title">한 달을 어디서 나눌까요?</h2>
+  <p>고른 돈이 들어오기 전날까지가 이번 기간이에요. 시작({{ period_start.month }}/{{ period_start.day }})과 시작 잔액은 그대로, 끝나는 날만 바뀌어요.</p>
+  <form method="post" action="/appointments/period">
+    {% if today_q %}<input type="hidden" name="today" value="{{ today_q }}">{% endif %}
+    {% for c in choices %}
+    <label class="basis-row">
+      <input type="radio" name="income_id" value="{{ c.income_id }}"{% if c.is_main %} checked{% endif %}>
+      <span class="basis-main"><b>{{ c.name }}</b>{% if c.is_main %}<em>지금</em>{% endif %}<small>매달 {{ c.day_of_month }}일 · {{ "{:,}".format(c.amount) }}원</small></span>
+      <span class="basis-end"><b>{{ period_start.month }}/{{ period_start.day }} ~ {{ c.end.month }}/{{ c.end.day }}</b><small>남은 {{ c.days_left }}일</small></span>
+    </label>
+    {% endfor %}
+    <button type="submit" class="btn gap-top">이걸로 할게요</button>
+  </form>
+  <a class="btn btn-sub" href="/appointments?day={{ day }}{{ dq }}">그대로 두기</a>
+</section>
+{% endif %}
 
 {% endblock %}

@@ -19,6 +19,31 @@ def make_settings(conn, user_id, today):
             "days_left": (per["end_date"] - today).days + 1 if per else 0}
 
 
+def change_main(conn, user_id, income_id, today):
+    # R15 기간 기준 바꾸기: 지금 기간은 시작일·시작 잔액은 그대로 두고, 끝날만 새 기준의 다음 수입일 전날로
+    # 다음 기간이 벌써 있으면(날짜를 앞당겨 본 경우) 지금 기간은 그대로 두고 기준만 바꾼다
+    per = ensure_period(conn, user_id, today)
+    picked = [r for r in queries.list_incomes(conn, user_id) if r["income_id"] == income_id]
+    if not picked:
+        return False
+    if per is None or queries.get_period(conn, user_id, per["end_date"] + timedelta(days=1)):
+        return queries.set_main_income(conn, user_id, income_id)
+    _, end, _ = calc.period(today, picked[0]["day_of_month"])
+    return queries.set_main_income(conn, user_id, income_id, per["start_date"], end)
+
+
+def period_choices(conn, user_id, today, h):
+    # 약속 달력의 [바꾸기] 시트: 돈 들어오는 날마다 그 날로 나누면 이번 기간이 언제 끝나는지
+    rows = []
+    for r in queries.list_incomes(conn, user_id):
+        if r["is_main"]:
+            end, days_left = h["end"], h["days_left"]
+        else:
+            _, end, days_left = calc.period(today, r["day_of_month"], logged_tonight=h["logged"])
+        rows.append(dict(r, end=end, days_left=days_left))
+    return rows
+
+
 def money_row(form, label):
     # 돈 들어오는 날·고정비 한 줄: 첫 설정과 같은 검사
     return (setup.clean_name(form.get("name"), label), setup.parse_day(form.get("day")),

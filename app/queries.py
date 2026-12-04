@@ -439,8 +439,9 @@ def delete_income(conn, user_id, income_id):
     return count
 
 
-def set_main_income(conn, user_id, income_id):
-    # 기간 기준은 하나만: 모두 끄고 고른 것만 켠다 (한 트랜잭션). 내 것이 아니면 False
+def set_main_income(conn, user_id, income_id, period_start=None, period_end=None):
+    # 기간 기준은 하나만: 모두 끄고 고른 것만 켠다. period_start를 주면 그 기간의 끝날도 같이 바꾼다 (R15)
+    # 한 트랜잭션. 내 것이 아니면 False
     try:
         with conn.cursor() as cur:
             cur.execute("SELECT income_id FROM incomes WHERE income_id = %s AND user_id = %s",
@@ -451,6 +452,9 @@ def set_main_income(conn, user_id, income_id):
             cur.execute("UPDATE incomes SET is_main = FALSE WHERE user_id = %s", (user_id,))
             cur.execute("UPDATE incomes SET is_main = TRUE WHERE income_id = %s AND user_id = %s",
                         (income_id, user_id))
+            if period_start is not None:
+                cur.execute("UPDATE periods SET end_date = %s WHERE user_id = %s AND start_date = %s",
+                            (period_end, user_id, period_start))
         conn.commit()
     except Exception:
         conn.rollback()

@@ -205,3 +205,32 @@ def test_예시_둘러보기_따라_해_보기_띠():
     # 둘러보기를 나가면 띠도 없다
     client.get("/demo/exit")
     assert "따라 해 보기" not in client.get("/start").text
+
+
+def test_약속_달력에서_이번_기간_바꾸기():
+    # R15: 달력 아래 [바꾸기] → 돈 들어오는 날마다 이번 기간이 언제 끝나는지 보고 고르면 끝날만 바뀐다
+    client = TestClient(app)
+    finish_setup(client)  # 11/27, 알바비 25일 500,000(기간 기준) · 용돈 1일 250,000
+    assert "이번 기간 11/27 ~ 12/24 · 남은 28일" in text_of(client.get(f"/appointments?today={TODAY}").text)
+    sheet = client.get(f"/appointments?today={TODAY}&pick=period").text
+    assert "알바비 지금 매달 25일 · 500,000원 11/27 ~ 12/24 남은 28일" in text_of(sheet)
+    assert "용돈 매달 1일 · 250,000원 11/27 ~ 11/30 남은 4일" in text_of(sheet)
+    alba, pocket = re.findall(r'name="income_id" value="(\d+)"', sheet)  # 기간 기준이 먼저
+    page = client.post("/appointments/period", data={"income_id": pocket, "today": TODAY}).text
+    assert "이번 기간 11/27 ~ 11/30 · 남은 4일" in text_of(page)
+    # 홈도 바로: 여유 돈 500,000 − 최소 생활비 30,200(11/27·11/30) = 469,800 ÷ 4일 → 하루 여유 117,400
+    home = text_of(client.get(f"/?today={TODAY}").text)
+    assert "남은 4일 · 기간 끝 11/30" in home and "하루 여유 117,400원" in home
+    page = client.post("/appointments/period", data={"income_id": alba, "today": TODAY}).text
+    assert "이번 기간 11/27 ~ 12/24 · 남은 28일" in text_of(page)
+    client.post("/settings/delete", data={"today": TODAY})  # 테스트로 만든 사람 지우기
+
+
+def test_예시_둘러보기에서는_기간을_안_바꾼다():
+    client = TestClient(app)
+    client.get("/demo")
+    assert "용돈 매달 1일 · 250,000원 10/30 ~ 10/31 남은 1일" in text_of(client.get("/appointments?pick=period").text)
+    r = client.post("/appointments/period", data={"income_id": "2"}, follow_redirects=False,
+                    headers={"referer": "http://testserver/appointments?pick=period"})
+    assert (r.status_code, r.headers["location"]) == (303, "/appointments?sheet=demo")
+    assert "이번 기간 10/30 ~ 11/24 · 남은 25일" in text_of(client.get("/appointments").text)

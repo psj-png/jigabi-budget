@@ -9,7 +9,7 @@
   <h1>{{ title }}</h1>
 </div>
 
-<p class="top-sub">{% if kind == "incomes" %}기간 시작을 바꾸면 지금 기간은 그대로 두고, 다음 기간부터 새 날짜로 끊어요.{% else %}매달 정해진 날 나가는 돈이에요. 고치면 바로 계산에 들어가요.{% endif %}</p>
+<p class="top-sub">{% if kind == "incomes" %}기간 시작을 바꾸면 이번 기간은 그 돈이 들어오기 전날까지로 바로 바뀌고, 다음 기간부터 그 날짜로 끊어요.{% else %}매달 정해진 날 나가는 돈이에요. 고치면 바로 계산에 들어가요.{% endif %}</p>
 {% if error %}<div class="warn">{{ error }}</div>{% endif %}
 
 <section class="card">

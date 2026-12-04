@@ -966,7 +966,8 @@ def test_같은_것을_동시에_두_번_되돌려도_잔액은_한_번만_더�
 
 
 def test_설정에서_돈_들어오는_날_바꾸기(conn):
-    # R15: 기간 기준을 바꿔도 지금 기간은 그대로, 다음 기간은 앞 기간 다음 날부터 새 날짜로
+    # R15: 기간 기준을 바꾸면 지금 기간은 시작일 그대로 끝날만 새 기준으로, 다음 기간은 그다음 날부터
+    from app import settings
     from app.home import make_home
 
     user_id, _ = setup.create_account(conn, SEED_LIKE, date(2026, 10, 30))
@@ -980,11 +981,17 @@ def test_설정에서_돈_들어오는_날_바꾸기(conn):
         assert [(r["name"], r["amount"]) for r in queries.list_incomes(conn, user_id)] == [
             ("알바비", 420000), ("용돈", 300000), ("장학금", 100000)]
 
-        assert queries.set_main_income(conn, user_id, pocket["income_id"])
+        # 용돈(1일)으로: 10/30~11/24 → 10/30~10/31. 알바비로 되돌리면 다시 11/24까지
+        assert settings.change_main(conn, user_id, pocket["income_id"], date(2026, 10, 30))
+        h = make_home(conn, user_id, date(2026, 10, 30))
+        assert (h["period_start"], h["end"], h["days_left"]) == (date(2026, 10, 30), date(2026, 10, 31), 2)
+        assert settings.change_main(conn, user_id, main["income_id"], date(2026, 10, 30))
         assert make_home(conn, user_id, date(2026, 10, 30))["end"] == date(2026, 11, 24)
-        assert balance_page.save(conn, user_id, date(2026, 11, 24), date(2026, 11, 24), 100000, 0) is None
-        h = make_home(conn, user_id, date(2026, 11, 25))
-        assert (h["end"], h["days_left"]) == (date(2026, 11, 30), 6)
+        assert settings.change_main(conn, user_id, pocket["income_id"], date(2026, 10, 30))
+        # 다음 기간은 용돈 날(11/1)부터 한 달
+        assert balance_page.save(conn, user_id, date(2026, 10, 31), date(2026, 10, 31), 100000, 0) is None
+        h = make_home(conn, user_id, date(2026, 11, 1))
+        assert (h["period_start"], h["end"], h["days_left"]) == (date(2026, 11, 1), date(2026, 11, 30), 30)
         assert queries.delete_income(conn, user_id, main["income_id"]) == 1  # 이제 기준이 아니라 뺄 수 있다
     finally:
         queries.delete_user(conn, user_id)
