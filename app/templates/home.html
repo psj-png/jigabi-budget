@@ -81,8 +81,8 @@
     </div>
     {% endif %}
     <div class="period-head">
-      <b>남은 기간 {{ "{:,}".format(h.available) }}원</b>
-      <span class="small">{{ h.bar_from.month }}/{{ h.bar_from.day }}~{{ h.end.month }}/{{ h.end.day }} · {{ h.days_left }}일</span>
+      <span><b>남은 기간</b> <span class="small">{{ h.bar_from.month }}/{{ h.bar_from.day }}~{{ h.end.month }}/{{ h.end.day }} · {{ h.days_left }}일</span></span>
+      <b>{{ "{:,}".format(h.available) }}원</b>
     </div>
     <div class="bar" aria-hidden="true">
       {% for name, value, color in parts %}
