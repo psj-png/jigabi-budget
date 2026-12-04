@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_wallet.html" import wallet %}
+{% from "_tour.html" import tc, bubble with context %}
 {% set active_tab = "home" %}
 
 {% block content %}
@@ -48,7 +49,7 @@
   {% if h.budget is none %}
   <p class="stage-line">이번 기간 끝 · 새 기간에 다시 봐요</p>
   {% else %}
-  <div class="hero-big">
+  <div {{ tc('money', 'hero-big') }}>
     <div>
       <span class="stage-chip stage-{{ h.stage }}">{{ h.stage }}</span>
       <p class="stage-line">{{ h.stage_line }}</p>
@@ -56,8 +57,9 @@
       <div class="big-money">{{ "{:,}".format(h.budget) }}원</div>
       {% if h.budget == 0 and h.daily < 0 %}<p class="small">하루 여유가 {{ "{:,}".format(h.daily)|replace("-", "−") }}원이라 쓸 수 있는 돈이 없어요</p>{% endif %}
     </div>
-    {{ wallet(h.stage, 124) }}
+    <span {{ tc('wallet', 'tour-wrap') }}>{{ wallet(h.stage, 124) }}</span>
   </div>
+  {{ bubble('money') }}{{ bubble('wallet') }}
   {% if h.changes %}<p class="small plan-note">지갑이와 바꾼 계획 {{ h.changes|length }}개가 반영돼 있어요</p>{% endif %}
   {% endif %}
 
@@ -129,11 +131,12 @@
 </section>
 {% else %}
 {# 장바구니 안내: 한 줄 카드 (누르면 장바구니) #}
-<a class="row-card" href="/cart{{ q }}">
+<a {{ tc('cart', 'row-card') }} href="/cart{{ q }}">
   <span class="rc-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg></span>
   <span class="rc-text">{% if wish_count %}<b>장바구니에 {{ wish_count }}개 있어요</b><small>사면 지갑이가 어떻게 될까요?</small>{% else %}<b>사고 싶은 게 있나요?</b><small>사기 전에 지갑이가 얼마나 홀쭉해지는지 봐요</small>{% endif %}</span>
   <svg class="rc-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
 </a>
+{{ bubble('cart') }}
 {% endif %}
 
 {# 13~15 밤 잔액 카드: 적기 전 / 쓴 돈으로 / 맞나요? / 적은 뒤가 모두 이 자리에서 바뀐다 #}

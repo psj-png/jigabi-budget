@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_wallet.html" import wallet %}
+{% from "_tour.html" import tc, bubble with context %}
 {% set active_tab = "cart" %}
 
 {% block content %}
@@ -59,7 +60,7 @@
 
 {# b) 결과 카드 #}
 <section class="card">
-  <div class="result">
+  <div {{ tc('result', 'result') }}>
     <div class="result-main">
       {% if c.after %}
       {# message: "지금은 ○○인데, 이름을 사면 △△이 나와요" 에서 단계 이름만 Jua로 #}
@@ -106,6 +107,7 @@
     </div>
     {% endif %}
   </div>
+  {{ bubble('result') }}
   {# 잔액보다 많이 고르면 첫 화면에서 바로 보이게 결과 카드 안에 둔다 #}
   {% if c.after and c.over %}<p class="warn" style="margin: 12px 0 0">{{ c.over }}. 나눠 사기 추천을 봐 주세요</p>{% endif %}
 </section>
@@ -119,7 +121,7 @@
   <!-- 체크하면 바로 다시 그린다: 이 한 줄만 JS (앱 핵심 동작이라 예외) -->
   <form method="get" action="/cart">
     {% if today_q %}<input type="hidden" name="today" value="{{ today_q }}">{% endif %}
-    <ul class="rows">
+    <ul {{ tc('rows', 'rows') }}>
       {% for it in c["items"] %}
       <li class="row">
         <label class="check-row">
@@ -133,6 +135,7 @@
       </li>
       {% endfor %}
     </ul>
+    {{ bubble('rows') }}
     <noscript><button type="submit" class="btn-small">보기</button></noscript>
   </form>
 
@@ -194,11 +197,13 @@
 
 {# f) 나눠 사기 / 지금 살게요 #}
 {% if not empty %}
-<a class="btn" href="/split?{% for it in c["items"] if it.checked %}item={{ it.id }}&amp;{% endfor %}{% if today_q %}today={{ today_q }}{% endif %}">나눠 사기 추천 보기</a>
+<a {{ tc('split', 'btn') }} href="/split?{% for it in c["items"] if it.checked %}item={{ it.id }}&amp;{% endfor %}{% if today_q %}today={{ today_q }}{% endif %}">나눠 사기 추천 보기</a>
+{{ bubble('split') }}
 
 {% if c.after and not c.over and demo and c.after.short > 0 %}
 {# 예시 사람은 살 수 없으니(R16) 저장 없이 다시 짜기를 미리 본다 #}
-<a class="btn btn-sub" href="/replan/preview?{% for it in c["items"] if it.checked %}item={{ it.id }}&amp;{% endfor %}{% if today_q %}today={{ today_q }}{% endif %}">샀다면? 다시 짜기 보기</a>
+<a {{ tc('replan', 'btn btn-sub') }} href="/replan/preview?{% for it in c["items"] if it.checked %}item={{ it.id }}&amp;{% endfor %}{% if today_q %}today={{ today_q }}{% endif %}">샀다면? 다시 짜기 보기</a>
+{{ bubble('replan') }}
 <p class="center-note">예시라 실제로 사지는 않아요</p>
 {% elif c.after and not c.over %}
 <form method="post" action="/cart/buy">

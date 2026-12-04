@@ -761,3 +761,20 @@ h1, h2, .big-money, .top h1, .page-title h1 { letter-spacing: -0.5px; }
 .gtext small { font-size: 12px; color: var(--muted); }
 .guide-list li.g-ok .gtext b { color: #8B95A1; font-weight: 500; }
 .guide-list .rc-go { flex: none; width: 18px; height: 18px; stroke: #8B95A1; stroke-width: 2; fill: none; }
+
+/* 예시 둘러보기 말풍선 (R16): 밝힐 칸만 남기고 그림자로 나머지를 어둡게, 말풍선은 그 칸 바로 아래 */
+.tour-on { position: relative; z-index: 30; border-radius: 16px; box-shadow: 0 0 0 6px #FFFFFF, 0 0 0 9999px rgba(25, 31, 40, 0.58); scroll-margin-top: 30px; }
+.tour-wrap { display: inline-block; line-height: 0; }
+.tour-wrap.tour-on { scroll-margin-top: 80px; }
+.dg-top a.tour-on { padding: 2px 6px; border-radius: 8px; }
+.tour { position: relative; z-index: 31; margin: 16px 0 12px; border-radius: 16px; background: #FFFFFF; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22); color: var(--text); text-align: left; }
+.tour::before { content: ""; position: absolute; top: -7px; left: 50%; width: 16px; height: 16px; margin-left: -8px; border-radius: 3px; background: #FFFFFF; transform: rotate(45deg); }
+.tour.arrow-left::before { left: 64px; }
+.tour.arrow-right::before { left: auto; right: 48px; }
+.tour-body { padding: 16px 18px 12px; }
+.tour-body b { display: block; margin-bottom: 6px; font-size: 16px; letter-spacing: -0.3px; }
+.tour-body p { margin: 0; font-size: 14px; line-height: 21px; color: var(--muted); }
+.tour-foot { display: flex; align-items: center; justify-content: space-between; padding: 0 8px 2px 18px; border-top: 1px solid var(--line); font-size: 12px; color: #8B95A1; }
+.tour-foot span { display: flex; }
+.tour-foot a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; font-size: 14px; color: #6B7684; text-decoration: none; }
+.tour-foot a.go { font-weight: 700; color: var(--blue); }

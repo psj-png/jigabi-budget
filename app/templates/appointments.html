@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_wallet.html" import wallet %}
+{% from "_tour.html" import tc, bubble with context %}
 {% set active_tab = "appointments" %}
 
 {% block content %}
@@ -21,7 +22,7 @@
       <a href="/appointments?month={{ next_month }}&amp;day={{ day }}{{ dq }}#cal" aria-label="다음 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
     </span>
   </div>
-  <div class="cal-grid">
+  <div {{ tc('cal', 'cal-grid') }}>
     {% for w in ["일", "월", "화", "수", "목", "금", "토"] %}<span class="cal-wd">{{ w }}</span>{% endfor %}
     {% for week in weeks %}{% for d in week %}
     {% set in_period = period_end and now <= d <= period_end %}
@@ -31,6 +32,7 @@
     {% else %}<a class="cal-day{{ cls }}{% if d == now %} today{% endif %}{% if d == day %} on{% endif %}" href="/appointments?day={{ d }}{{ dq }}#new"{% if d == day %} aria-current="date"{% endif %}><span class="n">{{ d.day }}</span>{% if d in appt_days or d in income_days or d in plan_days %}<span class="cal-marks">{% if d in income_days %}<i class="m-in" aria-label="수입"></i>{% endif %}{% if d in appt_days %}<i class="m-appt" aria-label="약속 있음"></i>{% endif %}{% if d in plan_days %}<i class="m-plan" aria-label="구매 예정"></i>{% endif %}</span>{% endif %}</a>{% endif %}
     {% endfor %}{% endfor %}
   </div>
+  {{ bubble('cal') }}
   {% if period_end %}
   {# 이번 기간 한 줄과 [바꾸기]: 돈 들어오는 날을 골라 이번 기간 끝날을 바꾼다 (R15) #}
   <div class="period-now">
@@ -79,7 +81,7 @@
 
     {# e) 넣으면 하루 여유가 어떻게 되는지 #}
     {% if look %}
-    <div class="look">
+    <div {{ tc('preview', 'look') }}>
       {% if look.counted %}
       <p>넣으면 하루 여유 <b>{{ "{:,}".format(look.now_daily) }}원 → {{ "{:,}".format(look.daily)|replace("-", "−") }}원</b></p>
       {% else %}
@@ -90,6 +92,7 @@
         <span>지갑이 <span class="jua st-{{ look.now_stage }}">{{ look.now_stage }}</span> → <span class="jua st-{{ look.stage }}">{{ look.stage }}</span></span>
       </div>
     </div>
+    {{ bubble('preview') }}
     {% endif %}
 
     <div class="btn-pair">

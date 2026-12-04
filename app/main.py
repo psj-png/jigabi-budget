@@ -22,6 +22,39 @@ GUIDE_COOKIE = "jigabi_guide"  # 홈 '처음 할 일' 카드를 닫으면 "off"
 SEED_PUBLIC_ID = "3f6b2a1c-7d4e-4b8a-9c2d-1e5f6a7b8c9d"
 # 예시 사람은 이 날로 고정해서 보여준다 (R16): seed 기간 10/30~11/24의 둘째 날
 DEMO_TODAY = date(2026, 10, 31)
+# 예시 둘러보기 말풍선 (R16): /demo로 들어오면 ?tour=1부터 순서대로. 숫자는 seed 10/31 화면 값
+# (화면 주소, 밝힐 칸, 제목, 설명, [다음] 글자, 꼬리 위치)
+DEMO_ITEMS = "item=1&item=2&item=3&item=4"
+TOUR = [
+    ("/", "band", "예시로 둘러보는 중이에요",
+     "대학생 김대학 씨의 10월 31일이에요. 눌러 봐도 저장되지 않아요.", "다음", "center"),
+    ("/", "money", "오늘 쓸 수 있는 돈",
+     "남은 25일을 버티려면 오늘은 12,000원까지 써도 돼요. 오늘 밥값·교통비 3,100원에 하루 여유 8,900원을 더한 값이에요.",
+     "다음", "left"),
+    ("/", "wallet", "지갑이가 여유를 보여줘요",
+     "지금은 든든. 여유가 줄면 홀쭉·텅텅이 되고, 밥값·교통비까지 건드리면 나방이 나와요.", "다음", "right"),
+    ("/", "cart", "사고 싶은 게 4개 있어요",
+     "사기 전에 지갑이가 어떻게 되는지 볼 수 있어요. 장바구니로 가 볼게요.", "장바구니로", "center"),
+    ("/cart?" + DEMO_ITEMS, "rows", "체크하면 바로 계산해요",
+     "물건을 체크할 때마다 위 결과 카드의 하루 여유와 지갑이가 바뀌어요. 지금은 4개 다 체크했어요.", "다음", "center"),
+    ("/cart?" + DEMO_ITEMS, "result", "4개 다 사면 나방",
+     "하루 여유가 8,900원에서 −6,500원으로 떨어지고, 밥값·교통비(최소 생활비)를 161,900원 건드려요.", "다음", "center"),
+    ("/cart?" + DEMO_ITEMS, "split", "언제 사면 될까요?",
+     "알바비가 들어오는 날에 맞춰 나눠 살 날을 추천해요.", "나눠 사기로", "center"),
+    ("/split?" + DEMO_ITEMS, "plan", "이렇게 나눠 사요",
+     "니트·목도리·부츠는 지금 사도 홀쭉(하루 여유 1,000원), 롱패딩은 11/25 알바비가 들어온 뒤에 사면 든든(6,600원)이에요.",
+     "약속으로", "center"),
+    ("/appointments?day=2026-11-13", "cal", "돈 들어오는 날과 약속이 보여요",
+     "초록 점은 수입, 주황 점은 약속이에요. 파란 띠는 이번 기간 남은 날이에요.", "다음", "center"),
+    ("/appointments?day=2026-11-13&amount=50000", "preview", "약속을 넣기 전에 미리 봐요",
+     "11/13(금)에 50,000원 약속을 넣으면 교통비 3,100원까지 더해져 하루 여유가 8,900원 → 6,800원이 돼요.", "다음", "center"),
+    ("/cart?item=1&item=2&item=3", "replan", "그래도 샀다면?",
+     "롱패딩·니트·목도리를 샀다고 치고 남은 날을 다시 짜 봐요. 저장은 안 돼요.", "다시 짜기로", "center"),
+    ("/replan/preview?item=1&item=2&item=3", "fix", "모자란 42,900원은 이렇게 메워요",
+     "구매 취소 → 약속 줄이기 → 비상금 순서예요. 밥값·교통비(최소 생활비)는 먼저 줄이지 않아요.", "다음", "center"),
+    ("/replan/preview?item=1&item=2&item=3", "start", "이제 내 돈으로 해 볼까요?",
+     "지금 잔액, 돈 들어오는 날, 가는 곳만 적으면 1분이면 돼요.", "내 걸로 시작하기", "right"),
+]
 
 
 def is_demo(request):
@@ -39,7 +72,7 @@ def page_extras(request):
     params = request.query_params
     url = request.url
     extras = {"demo": is_demo(request), "sheet_close": None, "toast": None,
-              "toast_today": params.get("today")}
+              "toast_today": params.get("today"), "tour": None}
     if params.get("sheet") == "demo":
         extras["sheet_close"] = drop_params(url.path, url.query, ["sheet"])
     ids = [int(x) for x in params.get("ids", "").split(",") if x.isdigit()]
@@ -59,6 +92,19 @@ def page_extras(request):
         extras["toast"] = {"text": "계획을 바꿨어요. 홈과 장바구니에도 반영돼요", "undo": None, "ids": [], "back": back}
     elif kind == "undone":
         extras["toast"] = {"text": "계획을 되돌렸어요", "undo": None, "ids": [], "back": back}
+    # 예시 둘러보기 말풍선: 그 단계의 화면일 때만. [다음]은 다음 단계 화면, [건너뛰기]는 tour를 뺀 지금 화면
+    n = int(params["tour"]) if params.get("tour", "").isdigit() else 0
+    if extras["demo"] and 1 <= n <= len(TOUR) and urlsplit(TOUR[n - 1][0]).path == url.path:
+        _, at, title, text, next_label, arrow = TOUR[n - 1]
+        if n < len(TOUR):
+            nxt = TOUR[n][0]
+            next_href = nxt + ("&" if "?" in nxt else "?") + f"tour={n + 1}#tour"
+        else:
+            next_href = "/demo/exit"
+        extras["tour"] = {"n": n, "total": len(TOUR), "at": at, "title": title, "text": text,
+                          "next_label": next_label, "next_href": next_href, "arrow": arrow,
+                          "skip_label": "더 둘러보기" if n == len(TOUR) else "건너뛰기",
+                          "skip_href": drop_params(url.path, url.query, ["tour"])}
     return extras
 
 
@@ -150,7 +196,8 @@ def start(request: Request, today: str = None, step: int = 1):
 @app.get("/demo")
 def demo(today: str = None):
     # 예시로 먼저 해 보기: 표시 쿠키만 심고 홈으로 (날짜는 DEMO_TODAY로 고정된다). 내 쿠키는 그대로
-    response = RedirectResponse("/" + (f"?today={today}" if today else ""), status_code=303)
+    # 홈에서는 말풍선 1번부터 (건너뛰면 끈다)
+    response = RedirectResponse(f"/?today={today}" if today else "/?tour=1#tour", status_code=303)
     response.set_cookie(DEMO_COOKIE, "1", httponly=True, samesite="lax")
     return response
 

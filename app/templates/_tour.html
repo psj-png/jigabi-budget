@@ -1,0 +1,19 @@
+{# 예시 둘러보기 말풍선 (R16). 서버가 단계(?tour=N)마다 밝힐 칸을 정한다
+   tc(key, cls): 그 칸의 class (그 단계면 tour-on을 붙이고 id="tour"로 화면을 그 칸에 맞춘다)
+   bubble(key): 그 칸 바로 아래 말풍선. 나머지 화면은 tour-on의 그림자로 어둡게 #}
+{% macro tc(key, cls) %}class="{{ cls }}{% if tour and tour.at == key %} tour-on" id="tour{% endif %}"{% endmacro %}
+
+{% macro bubble(key) %}
+{% if tour and tour.at == key %}
+<div class="tour arrow-{{ tour.arrow }}" role="dialog" aria-labelledby="tour-title">
+  <div class="tour-body">
+    <b id="tour-title">{{ tour.title }}</b>
+    <p>{{ tour.text }}</p>
+  </div>
+  <div class="tour-foot">
+    <span>{{ tour.n }} / {{ tour.total }}</span>
+    <span><a href="{{ tour.skip_href }}">{{ tour.skip_label }}</a><a class="go" href="{{ tour.next_href }}">{{ tour.next_label }}</a></span>
+  </div>
+</div>
+{% endif %}
+{% endmacro %}

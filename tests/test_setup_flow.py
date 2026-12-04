@@ -207,6 +207,25 @@ def test_예시_둘러보기_따라_해_보기_띠():
     assert "따라 해 보기" not in client.get("/start").text
 
 
+def test_예시_둘러보기_말풍선():
+    # R16: /demo로 들어오면 말풍선 1/13부터. [다음]은 다음 단계 화면으로, [건너뛰기]는 tour를 뺀 지금 화면
+    client = TestClient(app)
+    first = client.get("/demo").text
+    assert "1 / 13" in first and "예시로 둘러보는 중이에요" in first and 'href="/?tour=2#tour"' in first
+    assert 'class="demo-guide tour-on" id="tour"' in first
+    step4 = client.get("/?tour=4").text
+    assert 'class="row-card tour-on" id="tour"' in step4
+    assert 'href="/cart?item=1&amp;item=2&amp;item=3&amp;item=4&amp;tour=5#tour">장바구니로</a>' in step4
+    step6 = client.get("/cart?item=1&item=2&item=3&item=4&tour=6").text
+    assert "4개 다 사면 나방" in step6 and 'href="/cart?item=1&amp;item=2&amp;item=3&amp;item=4">건너뛰기</a>' in step6
+    last = client.get("/replan/preview?item=1&item=2&item=3&tour=13").text
+    assert "13 / 13" in last and 'href="/demo/exit">내 걸로 시작하기</a>' in last
+    # 그 단계 화면이 아니면, 그리고 예시를 나가면 안 뜬다
+    assert "tour-on" not in client.get("/split?item=1&tour=3").text
+    client.get("/demo/exit")
+    assert "tour-on" not in client.get("/start?tour=1").text
+
+
 def test_약속_달력에서_이번_기간_바꾸기():
     # R15: 달력 아래 [바꾸기] → 돈 들어오는 날마다 이번 기간이 언제 끝나는지 보고 고르면 끝날만 바뀐다
     client = TestClient(app)
