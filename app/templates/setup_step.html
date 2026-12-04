@@ -81,8 +81,43 @@
   {% if d.incomes|length < rows_max.incomes %}<button type="submit" class="btn-small add-sq" name="go" value="add_income" formnovalidate aria-label="하나 더">+</button>{% endif %}
   {% if period %}
   {# 적은 돈 들어오는 날로 한 달을 어떻게 나누는지 미리 한 줄 (5/5에서 달력으로 바꿀 수 있다) #}
-  <p class="period-line"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
-    <span><b>{{ period.main.name }} 날({{ period.main.day_of_month }}일)</b>마다 한 달을 나눠요 · {{ period.start.month }}/{{ period.start.day }} ~ {{ period.end.month }}/{{ period.end.day }}<small>마지막 확인 화면에서 바꿀 수 있어요</small></span></p>
+  <p class="period-line" id="period-line" data-today="{{ period.start.isoformat() }}" data-main="{{ d.main or '' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
+    <span><b>{{ period.main.name }} 날({{ period.main.day_of_month }}일)</b>마다 한 달을 나눠요 · <span id="period-range">{{ period.start.month }}/{{ period.start.day }} ~ {{ period.end.month }}/{{ period.end.day }}</span><small>마지막 확인 화면에서 바꿀 수 있어요</small></span></p>
+  <script>
+  // 날짜·금액을 고치면 위 한 줄도 바로 바꾼다. 계산은 서버와 같다: 금액이 가장 큰 줄(같으면 위 줄)의 날로 나누고,
+  // 첫 기간은 오늘부터 다음 그날 전날까지 (R1, R17). 다 적기 전에는 그대로 둔다
+  (function () {
+    var line = document.getElementById("period-line");
+    var today = new Date(line.dataset.today + "T00:00:00");
+    function incomeDate(y, m, day) {
+      // 그 달에 없는 날(예: 31일)이면 그 달 마지막 날
+      return new Date(y, m, Math.min(day, new Date(y, m + 1, 0).getDate()));
+    }
+    function update() {
+      var names = document.getElementsByName("inc_name");
+      var days = document.getElementsByName("inc_day");
+      var amounts = document.getElementsByName("inc_amount");
+      var rows = [];
+      for (var i = 0; i < amounts.length; i++) {
+        var amount = Number(amounts[i].value.trim() || 0), day = Number(days[i].value), name = names[i].value.trim();
+        if (amount === 0) continue;  // 금액이 비면 빈 줄
+        if (!Number.isInteger(amount) || amount < 0 || amount > 1000000000) return;
+        if (!Number.isInteger(day) || day < 1 || day > 31 || !name) return;
+        rows.push({i: i, name: name, day: day, amount: amount});
+      }
+      if (rows.length === 0) return;
+      var main = rows.filter(function (r) { return String(r.i) === line.dataset.main; })[0];
+      if (!main) main = rows.reduce(function (a, b) { return b.amount > a.amount ? b : a; });
+      var next = incomeDate(today.getFullYear(), today.getMonth(), main.day);
+      if (next <= today) next = incomeDate(today.getFullYear(), today.getMonth() + 1, main.day);
+      var end = new Date(next.getFullYear(), next.getMonth(), next.getDate() - 1);
+      line.querySelector("b").textContent = main.name + " 날(" + main.day + "일)";
+      document.getElementById("period-range").textContent =
+        (today.getMonth() + 1) + "/" + today.getDate() + " ~ " + (end.getMonth() + 1) + "/" + end.getDate();
+    }
+    line.closest("form").addEventListener("input", update);
+  })();
+  </script>
   {% endif %}
   <button type="submit" class="btn gap-top" name="go" value="next">다음</button>
 
