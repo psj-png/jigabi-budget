@@ -63,6 +63,15 @@ def test_검색에서_본_무신사_페이지만_남긴다():
     assert ai.is_shop_url("https://store.musinsa.com/x") and not ai.is_shop_url("https://musinsa.com.evil.io/x")
 
 
+def test_설명의_출처_링크_글자는_뺀다():
+    # 11/29 실제 답: 이유 끝에 "([musinsa.com](주소))"가 붙어 와서 카드에 주소가 그대로 보였다
+    item = coat(A)
+    item["reason"] = "공용 숏 코트로, 옵션에 따라 가격이 달라질 수 있어요. ([musinsa.com](https://www.musinsa.com/products/1111?source=ENURI))"
+    reply, picks = ai.parse_picks(answer([item], reply="코트 찾았어요 ([musinsa.com](https://www.musinsa.com/products/1111)). [무신사](https://www.musinsa.com)에서 보세요"))
+    assert picks[0]["reason"] == "공용 숏 코트로, 옵션에 따라 가격이 달라질 수 있어요."
+    assert reply == "코트 찾았어요. 무신사에서 보세요"
+
+
 def test_요청_모양(monkeypatch):
     sent = {}
 

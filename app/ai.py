@@ -3,6 +3,7 @@
 import base64
 import json
 import os
+import re
 import urllib.error
 import urllib.request
 
@@ -191,6 +192,17 @@ def shop_payload(text, budget_line, image_url=None):
     return payload
 
 
+# 웹 검색 답에는 출처 표시 "([musinsa.com](주소))"가 글 안에 섞여 온다. 카드에는 글자만 보여준다
+CITE = re.compile(r"\s*\(\[[^\]]*\]\([^)]*\)\)")
+LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
+
+
+def plain(text):
+    # 출처 표시는 빼고, 남은 "[글자](주소)"는 글자만. 공백은 한 칸으로
+    text = CITE.sub("", str(text or ""))
+    return " ".join(LINK.sub(r"\1", text).split())
+
+
 def parse_picks(answer):
     # 답에서 (문장, 상품 카드)를 꺼낸다. 검색에서 실제로 본 무신사 페이지만 남긴다 (지어낸 상품 거르기)
     seen, text = set(), ""
@@ -207,7 +219,7 @@ def parse_picks(answer):
                         if note.get("url"):
                             seen.add(page_key(note["url"]))
     data = json.loads(text)
-    reply = " ".join(str(data.get("reply") or "").split())[:300]
+    reply = plain(data.get("reply"))[:300]
     picks = []
     for it in data.get("items") or []:
         url = str(it.get("url") or "")
@@ -217,7 +229,7 @@ def parse_picks(answer):
         if item["name"] is None:
             continue
         picks.append({"name": item["name"], "price": item["price"], "url": url[:500],
-                      "reason": " ".join(str(it.get("reason") or "").split())[:120]})
+                      "reason": plain(it.get("reason"))[:120]})
         if len(picks) == MAX_PICKS:
             break
     return reply, picks
