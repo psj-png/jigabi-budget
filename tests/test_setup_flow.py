@@ -207,6 +207,21 @@ def test_예시_둘러보기_따라_해_보기_띠():
     assert "따라 해 보기" not in client.get("/start").text
 
 
+
+def test_약속_금액_칩은_먼저_적은_이름을_들고_간다():
+    # 1만·3만·5만은 폼을 GET으로 다시 보내는 버튼이라, 이름·교통비 칸이 같이 간다 (예전엔 링크라 이름이 지워졌다)
+    client = TestClient(app)
+    client.get("/demo")
+    page = client.get("/appointments?day=2026-11-13").text
+    assert 'formaction="/appointments#new" formnovalidate name="quick" value="50000"' in page
+    # 브라우저가 [5만]을 누르면 보내는 값: 폼 칸 전부 + quick
+    page = client.get("/appointments", params={"day": "2026-11-13", "preview": "1", "title": "동아리 회식", "quick": "50000",
+                                               "amount": "", "transport": "on", "transport_fare": "3100"}).text
+    assert 'value="동아리 회식"' in page and 'name="amount" min="0" max="1000000000" value="50000"' in page
+    assert "넣으면 하루 여유 8,900원 → 6,800원" in text_of(page)  # 11/13(금) 50,000 + 교통비 3,100
+    client.get("/demo/exit")
+
+
 def test_예시_둘러보기_말풍선():
     # R16: /demo로 들어오면 말풍선 1/13부터. [다음]은 다음 단계 화면으로, [건너뛰기]는 tour를 뺀 지금 화면
     client = TestClient(app)

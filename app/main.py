@@ -511,7 +511,7 @@ def balance_spent(request: Request, day: str = Form(), spent: int = Form(ge=0, l
 @app.get("/appointments")
 def appointments_get(request: Request, today: str = None, day: str = None, amount: str = None,
                      title: str = "", transport: str = None, transport_fare: str = None,
-                     preview: str = None, month: str = None, pick: str = None):
+                     preview: str = None, month: str = None, pick: str = None, quick: str = None):
     user_id = current_user(request)
     if user_id is None:
         return to_start()
@@ -520,7 +520,9 @@ def appointments_get(request: Request, today: str = None, day: str = None, amoun
     target = parse_date(day, None) or now
     if target < now:
         raise HTTPException(status_code=400, detail="오늘보다 앞선 날짜는 안 돼요")
-    # 미리보기 칸이 빈칸이거나 숫자가 아니면 없는 것으로 본다
+    # 금액 칩(1만·3만·5만)을 눌렀으면 그 금액. 미리보기 칸이 빈칸이거나 숫자가 아니면 없는 것으로 본다
+    if quick and quick.isdigit():
+        amount = quick
     amount = int(amount) if amount and amount.isdigit() else None
     transport_fare = int(transport_fare) if transport_fare and transport_fare.isdigit() else None
 

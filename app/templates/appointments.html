@@ -62,11 +62,11 @@
     {% if today_q %}<input type="hidden" name="today" value="{{ today_q }}">{% endif %}
     <label class="field">이날 무슨 약속이 있나요<input type="text" name="title" maxlength="40" value="{{ title }}" placeholder="예: 동아리 회식" required></label>
 
-    {# d) 금액 빠른 선택: 링크만 (JS 없음) #}
+    {# d) 금액 빠른 선택 (JS 없음): 폼을 GET으로 다시 보내서 먼저 적은 이름·교통비를 들고 간다 #}
     <div class="label">금액</div>
     <div class="chips quick">
       {% for amt in [10000, 30000, 50000] %}
-      <a class="chip pick-link{% if amount == amt %} pick-on{% endif %}" href="/appointments?day={{ day }}&amp;amount={{ amt }}{{ dq }}#new">{{ amt // 10000 }}만</a>
+      <button type="submit" class="chip pick-link{% if amount == amt %} pick-on{% endif %}" formmethod="get" formaction="/appointments#new" formnovalidate name="quick" value="{{ amt }}">{{ amt // 10000 }}만</button>
       {% endfor %}
     </div>
     <div class="money-input"><input type="number" name="amount" min="0" max="1000000000" value="{% if amount is not none %}{{ amount }}{% endif %}" required aria-label="금액"><span>원</span></div>
