@@ -252,9 +252,10 @@ docker compose up --build
 #### 6. 사고 싶은 것 담기
 
 <table><tr>
-<td width="270" valign="top"><img src="docs/screens/gif_capture.gif" width="250" alt="쇼핑 화면 캡처를 올리면 이름과 가격이 채워진다"></td>
+<td width="270" valign="top"><img src="docs/screens/gif_capture.gif" width="250" alt="무신사 캡처를 올리면 이름과 79,000원이 채워지고, 추가한 뒤 체크하면 하루 여유 8,900원 → 5,800원"></td>
 <td valign="top">
 <p><b>캡처로 담기 (AI)</b>: 쇼핑 앱에서 상품 화면을 캡처해 올리면 상품 이름과 지금 낼 가격(할인 뒤, 배송비 빼고)을 칸에 채워 준다. 맞는지 보고 [추가]를 누른다. 캡처는 저장하지 않는다.</p>
+<p>예: 무신사 디키즈 팬츠 캡처 → 79,000원으로 담기 → 체크하면 하루 여유 8,900원 → 5,800원, 그대로 든든.</p>
 <p>키가 없으면 이름과 가격을 직접 적는다. 필요한 날(예: 12/1까지)을 적어 두면 나눠 사기가 그 날짜를 지킨다.</p>
 </td>
 </tr><tr>
@@ -731,6 +732,7 @@ OPENAI_MODEL=gpt-6.1-terra
 - [OpenAI API 문서](https://platform.openai.com/docs) — structured outputs, Responses API 웹 검색
 - 최저시급 10,320원(2026년)을 시급 기본값으로 썼다
 - [대학생 한 달 용돈 평균 51만 원 (뉴스1, 알바몬 대학생 1,181명 조사, 2024-04-19)](https://www.news1.kr/amp/industry/sb-founded/5389910) — 지갑이 단계의 기본값을 맞춰 보는 데 썼다
+- [무신사](https://www.musinsa.com/) 상품 화면 캡처와 상품 이름·가격(디키즈·야세·로맨틱무브) — '캡처로 담기' GIF와 장바구니 네 단계 그림의 예시로만 썼다
 
 ---
 
